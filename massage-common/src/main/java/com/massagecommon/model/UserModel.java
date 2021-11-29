@@ -22,4 +22,8 @@ public class UserModel {
     private String userName;
 
     private String teacherId;
+
+    private String page;
+
+    private String businessId;
 }

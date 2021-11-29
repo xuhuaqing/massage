@@ -11,6 +11,7 @@ import com.massagecommon.model.UserModel;
 import com.massagecommon.util.HttpRequestUtil;
 import com.massagecommon.util.ResponseUtil;
 import com.massagecommon.util.SignUtils;
+import com.massagedao.mapper.ExternalMapper;
 import com.massageservice.service.ExternalService;
 import com.massageservice.service.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -35,13 +36,16 @@ import java.util.regex.Pattern;
 @Slf4j
 public class ExternalController {
 
-    private final static String testUrl = "https://api-ck-test.medlander.com";
+    private final static String testUrl = "https://api-ck-prod.medlander.com";
 
 
     @Autowired
     private UserService userService;
     @Autowired
     private ExternalService externalService;
+
+    @Autowired
+    private ExternalMapper externalMapper;
 
     /**
      * @Description: 老师获取设备下的订单
@@ -52,41 +56,91 @@ public class ExternalController {
      */
     @PostMapping("getTeacherOrderByUser")
     public String getTeacherOrderByUser(@RequestBody UserModel userModel) {
-        if (StringUtils.isAllBlank(userModel.getUserName())) {
-            return ResponseUtil.errorMsgToClient("至少传入一个搜索条件！");
-        }
         List<String> strings = externalService.getEqList(userModel.getTeacherId());
         if (CollectionUtils.isEmpty(strings)) {
             return ResponseUtil.errorMsgToClient("请添加设备！");
         }
-        long time = System.currentTimeMillis() / 1000;
-        String replace = UUID.randomUUID().toString().replace("-", "");
-        String replace1 = UUID.randomUUID().toString().replace("-", "");
-        TreeMap<String, Object> params = new TreeMap<>();
+        String page = userModel.getPage();
+        if(StringUtils.isBlank(page)){
+            page = "1";
+        }
+        if(StringUtils.isNotBlank(userModel.getUserName())){
+            long time = System.currentTimeMillis() / 1000;
+            String replace = UUID.randomUUID().toString().replace("-", "");
+            String replace1 = UUID.randomUUID().toString().replace("-", "");
+            TreeMap<String, Object> params = new TreeMap<>();
 
-        params.put("name", validateMobilePhone(userModel.getUserName()) ? "" : userModel.getUserName());
-        params.put("phone", validateMobilePhone(userModel.getUserName()) ? userModel.getUserName() : "");
-        params.put("state", "0");
-        String string = getString(time, replace, replace1, params, testUrl + "/jlapi/external/get-user-scheme");
-        log.info("string返回的数据--{}", string);
-        Map map = JSON.parseObject(string, Map.class);
-        if (Objects.isNull(map)) {
-            return ResponseUtil.successToClient();
-        }
-        String code = (String) map.get("code");
-        if (!Objects.equals(code, MsgConstant.MSG_000000)) {
-            return string;
-        }
-        Object data = map.get("data");
-        String s = JSON.toJSONString(data);
-        List<ExternalUser> externalUsers = JSON.parseArray(s, ExternalUser.class);
-        ArrayList<ExternalUser> objects = new ArrayList<>();
-        for (ExternalUser externalUser : externalUsers) {
-            if (strings.contains(externalUser.getDevice_number())) {
-                objects.add(externalUser);
+            params.put("device_number", "");
+            params.put("page", page);
+            params.put("name", validateMobilePhone(userModel.getUserName()) ? "" : userModel.getUserName());
+            params.put("phone", validateMobilePhone(userModel.getUserName()) ? userModel.getUserName() : "");
+            params.put("state", "0");
+            String string = getString(time, replace, replace1, params, testUrl + "/jlapi/external/get-user-scheme");
+            log.info("string返回的数据--{}", string);
+            Map map = JSON.parseObject(string, Map.class);
+            if (Objects.isNull(map)) {
+                return ResponseUtil.successToClient();
             }
+            String code = (String) map.get("code");
+            if (!Objects.equals(code, MsgConstant.MSG_000000)) {
+                return string;
+            }
+            Object data = map.get("data");
+            String s = JSON.toJSONString(data);
+            Map map1 = JSON.parseObject(s, Map.class);
+            String list = JSON.toJSONString(map1.get("list"));
+            List<ExternalUser> externalUsers = JSON.parseArray(list, ExternalUser.class);
+            ArrayList<ExternalUser> objects = new ArrayList<>();
+            for (ExternalUser externalUser : externalUsers) {
+                if (strings.contains(externalUser.getDevice_number())) {
+                    objects.add(externalUser);
+                }
+            }
+            return ResponseUtil.successToClient(objects);
+        }else {
+            ArrayList<String> strings1 = new ArrayList<>();
+            List<Map<String, String>> maps = externalMapper.getBusinessEqList(userModel.getBusinessId());
+            for (Map<String, String> map : maps) {
+                if (strings.contains(map.get("device_number"))) {
+                    strings1.add(map.get("device_number"));
+                }
+            }
+            if (CollectionUtils.isEmpty(strings1)) {
+                return ResponseUtil.errorMsgToClient("您还没有添加当前商家的设备！");
+            }
+            List<ExternalUser> allExternalUsers = new ArrayList<>();
+            for (String string1 : strings1) {
+                long time = System.currentTimeMillis() / 1000;
+                String replace = UUID.randomUUID().toString().replace("-", "");
+                String replace1 = UUID.randomUUID().toString().replace("-", "");
+                TreeMap<String, Object> params = new TreeMap<>();
+
+                params.put("device_number", string1);
+                params.put("name", "");
+                params.put("phone", "");
+                params.put("page", page);
+                params.put("state", "0");
+                String string = getString(time, replace, replace1, params, testUrl + "/jlapi/external/get-user-scheme");
+                log.info("string返回的数据--{}", string);
+                Map map = JSON.parseObject(string, Map.class);
+                if (Objects.isNull(map)) {
+                    return ResponseUtil.successToClient();
+                }
+                String code = (String) map.get("code");
+                if (!Objects.equals(code, MsgConstant.MSG_000000)) {
+                    return string;
+                }
+                Object data = map.get("data");
+                String s = JSON.toJSONString(data);
+                Map map1 = JSON.parseObject(s, Map.class);
+                String list = JSON.toJSONString(map1.get("list"));
+
+                List<ExternalUser> externalUsers = JSON.parseArray(list, ExternalUser.class);
+                allExternalUsers.addAll(externalUsers);
+            }
+            return ResponseUtil.successToClient(allExternalUsers);
         }
-        return ResponseUtil.successToClient(objects);
+
     }
 
     public static boolean validateMobilePhone(String in) {
@@ -317,6 +371,34 @@ public class ExternalController {
             return ResponseUtil.errorMsgToClient("设备工作中");
         }
         return externalService.woyaomeili(eqId,userId,orderId);
+    }
+
+    /**
+    * @Description: 刷新数据
+    * @Param:  
+    * @return:  
+    * @Author: wushuang
+    * @Date:  
+    */
+    @GetMapping("refresh/{eqId}")
+    public String refresh(@PathVariable String eqId){
+        log.info(eqId);
+        long time = System.currentTimeMillis() / 1000;
+        String replace = UUID.randomUUID().toString().replace("-", "");
+        String replace1 = UUID.randomUUID().toString().replace("-", "");
+        TreeMap<String, Object> params = new TreeMap<>();
+        params.put("device_number", eqId);
+        params.put("device_state", 0);
+        String orderDetails = getString(time, replace, replace1, params, testUrl + "/jlapi/external/set-device-state");
+        Map map2 = JSON.parseObject(orderDetails, Map.class);
+        if (Objects.isNull(map2)) {
+            return ResponseUtil.errorMsgToClient("设备出现问题！");
+        }
+        String code2 = (String) map2.get("code");
+        if (!Objects.equals(code2, MsgConstant.MSG_000000)) {
+            return orderDetails;
+        }
+        return ResponseUtil.successToClient();
     }
 
 }

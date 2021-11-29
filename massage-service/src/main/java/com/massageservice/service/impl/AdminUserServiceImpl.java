@@ -420,7 +420,7 @@ public class AdminUserServiceImpl implements AdminUserService
         adminUserMapper.updatePrivate(userId);
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
     }
-    private final static String testUrl = "https://api-ck-test.medlander.com";
+    private final static String testUrl = "https://api-ck-prod.medlander.com";
 
     @Override
     public String findPrivateEquipment(Integer page) {

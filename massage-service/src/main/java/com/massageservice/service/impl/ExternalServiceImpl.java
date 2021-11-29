@@ -206,7 +206,7 @@ public class ExternalServiceImpl implements ExternalService {
         params.put("state", 1);
         String sign = SignUtils.getSign(params, time, replace, replace1);
         params.put("sign", sign);
-        String s = HttpRequestUtil.httpPost("https://api-ck-test.medlander.com/jlapi/external/set-user-train-state", JSON.toJSONString(params));
+        String s = HttpRequestUtil.httpPost("https://api-ck-prod.medlander.com/jlapi/external/set-user-train-state", JSON.toJSONString(params));
         ExternalModel externalModel = ExternalModel.parse(s);
         if (Objects.isNull(externalModel)) {
             return ResponseUtil.errorMsgToClient("无数据！");

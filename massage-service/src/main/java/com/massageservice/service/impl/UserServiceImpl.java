@@ -132,8 +132,8 @@ public class UserServiceImpl implements UserService {
             s = GenerateRandomCode.generNumCode(7);
             //判断老师身份
             if(orderEntity.getTeacherType() == 1){
-                if(orderEntity.getGiveTotalTimes() > 5){
-                    return ResponseUtil.errorMsgToClient("赠送订单次数不可大于5次！");
+                if(orderEntity.getGiveTotalTimes() > orderEntity.getTotalTimes() || orderEntity.getProjectTime() > orderEntity.getGiveProjectTime()){
+                    return ResponseUtil.errorMsgToClient("赠送订单次数/时长不可大于原订单时长！");
                 }
                 userMapper.giveOrder(orderEntity,s);
             }
