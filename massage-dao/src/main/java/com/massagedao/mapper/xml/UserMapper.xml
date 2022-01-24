@@ -139,11 +139,41 @@
         and phone like concat('%',right(#{userEntity.userPhone,jdbcType=VARCHAR} , 4))
         and user_type = 0
     </update>
+    <update id="updateDistributorTime">
+        update tbl_user
+        <set>
+            time_total = #{timeTotal}
+        </set>
+        where  user_id = #{id}
+    </update>
 
     <select id="isRegister5" resultType="com.massagecommon.entity.UserEntity">
         select open_id as openId,user_id as userId,user_name as userName,phone as userPhone from tbl_user where user_name = #{userEntity.userName,jdbcType=VARCHAR}
                                                                                           and phone like concat('%',right(#{userEntity.userPhone,jdbcType=VARCHAR} , 4))
                                                                                           and user_type = 0
         limit 1
+    </select>
+    <select id="getDistributorTime" resultType="java.lang.Long">
+        select time_total from tbl_user where user_id = #{id}
+    </select>
+    <select id="getUserInfo" resultType="com.massagecommon.entity.UserEntity">
+        select time_total as timeTotal,provincial_id as provincialId , parent_id as teacherParentId from tbl_user
+        <where>
+            user_type = #{type}
+            <if test="phone != null and phone != ''">
+              and  phone = #{phone}
+            </if>
+            <if test="userId != null and userId != ''">
+              and user_id = #{userId}
+            </if>
+        </where>
+    </select>
+    <select id="getParentUser" resultType="com.massagecommon.entity.UserEntity">
+        select parent_id as teacherParentId from tbl_user
+        <where>
+            <if test="userId != null and userId != ''">
+               user_id = #{userId}
+            </if>
+        </where>
     </select>
 </mapper>

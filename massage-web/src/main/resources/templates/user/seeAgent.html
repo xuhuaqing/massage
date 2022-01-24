@@ -190,6 +190,7 @@
                     {field: 'userId', title: '经销商id', align: 'center'},
                     {field: 'userName', title: '经销商名称', align: 'center'},
                     {field: 'phone', title: '经销商手机号', align: 'center'},
+                    {field: 'timeTotal', title: '经销商总时间', align: 'center', width: 150,edit: 'text'},
                     {field: 'password', title: '经销商身份码', align: 'center'},
                     {field: 'createTime', title: '创建时间', align: 'center'},
                     {fixed: 'right', title: '操作', toolbar: '#barDemo', align: 'center', width: 300}
@@ -351,6 +352,33 @@
             }
         };
 */
+
+        layui.table.on('edit(test-table-autowidth)', function (obj) {
+            var value = obj.value //得到修改后的值
+                , data = obj.data //得到所在行所有键值
+                , field = obj.field; //得到字段
+            layer.confirm('确定修改吗？', function (obj) {
+                //执行 Ajax 后重载
+                layui.$.ajax({
+                    type: 'POST',
+                    url: layui.data(layui.setter.tableName)['admin_host'] + '/distributorTime/updateTime',
+                    data: {
+                        'id': data.userId,
+                        'timeTotal': value,
+                        'field': field
+                    },
+                    success: function (res) {
+                            layer.msg("修改成功", {
+                                offset: '15px',
+                                icon: 1,
+                                time: 2000
+                            });
+                        table.reload('test-table-autowidth');
+                    }
+                })
+
+            });
+        })
     }
 
     function show_img(t) {

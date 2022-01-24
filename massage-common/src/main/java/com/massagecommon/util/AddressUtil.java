@@ -19,7 +19,7 @@ public class AddressUtil {
         String host = "https://ips.market.alicloudapi.com";
         String path = "/iplocaltion";
         String method = "GET";
-        String appcode = "2b79732eee174169a178cd74793e849e";
+        String appcode = "372f6a821f5a450ab4ff80bfa5d54ec1";
         Map<String, String> headers = new HashMap<String, String>();
         //最后在header中的格式(中间是英文空格)为Authorization:APPCODE 83359fd73fe94948385f570e3c139105
         headers.put("Authorization", "APPCODE " + appcode);

@@ -144,4 +144,12 @@ public interface UserMapper {
     void giveOrder(@Param("orderEntity")OrderEntity orderEntity,@Param("orderId")String orderId);
 
     Integer teacherIsExist(@Param("teacherId") String teacherId);
+
+    void updateDistributorTime(@Param("id")String id, @Param("timeTotal")Long timeTotal);
+
+    Long getDistributorTime(@Param("id")String id);
+
+    UserEntity getUserInfo(@Param("phone")String phone,@Param("userId")String userId,@Param("type")String type);
+
+    UserEntity getParentUser(@Param("userId")String userId);
 }

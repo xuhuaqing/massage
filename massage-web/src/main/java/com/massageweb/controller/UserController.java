@@ -50,7 +50,6 @@ public class UserController {
     private ExternalMapper externalService;
 
 
-
     public static final String WXURL = "https://api.weixin.qq.com/sns/oauth2/access_token?";
 
     private final static CloseableHttpClient HTTP_CLIENT = HttpClientBuilder.create().build();
@@ -77,14 +76,11 @@ public class UserController {
     }
 
 
-
     @PostMapping("getOpenId")
     public String getOpenId(String code) throws Exception {
 
 
-
-
-        String format = String.format("https://api.weixin.qq.com/sns/oauth2/access_token?appid=%s&secret=%s&code=%s&grant_type=authorization_code","wxe79618b5a057822c", "99b44b7ca0ceb82b07fe78e09c4b4ca4", code);
+        String format = String.format("https://api.weixin.qq.com/sns/oauth2/access_token?appid=%s&secret=%s&code=%s&grant_type=authorization_code", "wxe79618b5a057822c", "99b44b7ca0ceb82b07fe78e09c4b4ca4", code);
 
         String responseData = get(format);
         log.info("request weChat openId api , response data:[{}]", responseData);
@@ -93,7 +89,6 @@ public class UserController {
             return ResponseUtil.errorMsgToClient(responseJson.getByPath("errmsg").toString());
         }
         String openId = responseJson.getByPath("openid").toString();
-
 
 
         return ResponseUtil.successToClient(openId);
@@ -114,8 +109,8 @@ public class UserController {
             System.err.println("用户的openId="+openid);
             String token = StrUtil.toString(json.getByPath("access_token"));
             *//**
-             * 拉取用户信息
-             *//*
+         * 拉取用户信息
+         *//*
             String infoUrl = "https://api.weixin.qq.com/sns/userinfo?access_token=" + token
                     + "&openid=" + openid
                     + "&lang=zh_CN";
@@ -128,17 +123,14 @@ public class UserController {
     }
 
 
-
-
-
     /**
-     *  用户登陆
-     *
-     *  用户登陆  需要 userName  userPhone type（0是用户 1是商家 2是老师） businessId
-     *
-     *  商家登陆 需要 businessId  password type（0是用户 1是商家 2是老师）
-     *
-     *  老师登陆 需要 userPhone password type（0是用户 1是商家 2是老师）
+     * 用户登陆
+     * <p>
+     * 用户登陆  需要 userName  userPhone type（0是用户 1是商家 2是老师） businessId
+     * <p>
+     * 商家登陆 需要 businessId  password type（0是用户 1是商家 2是老师）
+     * <p>
+     * 老师登陆 需要 userPhone password type（0是用户 1是商家 2是老师）
      *
      * @param
      * @return java.lang.String
@@ -147,70 +139,70 @@ public class UserController {
      * @date 14:46
      */
     @PostMapping("login")
-    public String login(UserEntity userEntity){
+    public String login(UserEntity userEntity) {
         JSONObject jsonObject = new JSONObject();
         /**
          * 用户登陆
          */
-        if(userEntity.getType() == 0){
+        if (userEntity.getType() == 0) {
             UserEntity i = userService.isRegister(userEntity);
-            if(i == null){
+            if (i == null) {
                 return ResponseUtil.errorMsgToClient("登陆失败！请检查账号密码！");
             }
             i.setType(userEntity.getType());
-            jsonObject.put("userInfo",i);
-        }else if(userEntity.getType() == 1 ){
+            jsonObject.put("userInfo", i);
+        } else if (userEntity.getType() == 1) {
             UserEntity userEntity1 = userService.loginBusiness(userEntity);
-            if(userEntity1 == null){
+            if (userEntity1 == null) {
                 return ResponseUtil.errorMsgToClient("密码不对！");
             }
-            if(userEntity.getIsPrivate() == 0){
+            if (userEntity.getIsPrivate() == 0) {
                 userEntity1.setType(userEntity.getType());
                 List<EquipmentEntity> equipmentEntities = equipmentMapper.equipmentList(userEntity1.getBusinessId(), 1 + "");
-                if(CollectionUtils.isEmpty(equipmentEntities)){
+                if (CollectionUtils.isEmpty(equipmentEntities)) {
                     return ResponseUtil.errorMsgToClient("您无正在使用的设备！");
                 }
-                userEntity1.setEquipmentId(equipmentEntities.isEmpty()?"":equipmentEntities.get(0).getEquipmentId());
-            }else if (userEntity.getIsPrivate() == 1){
+                userEntity1.setEquipmentId(equipmentEntities.isEmpty() ? "" : equipmentEntities.get(0).getEquipmentId());
+            } else if (userEntity.getIsPrivate() == 1) {
                 List<Map<String, String>> businessEqList = externalService.getBusinessEqList(userEntity1.getBusinessId());
-                if(CollectionUtils.isEmpty(businessEqList)){
+                if (CollectionUtils.isEmpty(businessEqList)) {
                     return ResponseUtil.errorMsgToClient("您无正在使用的设备！");
                 }
             }
-            jsonObject.put("userInfo",userEntity1);
-        } else if(userEntity.getType() == 2){
+            jsonObject.put("userInfo", userEntity1);
+        } else if (userEntity.getType() == 2) {
             UserEntity userEntity1 = userService.loginTeacher(userEntity);
-            if(userEntity1 == null){
-                return ResponseUtil.errorMsgToClient(MSG_001008,"密码不对！");
+            if (userEntity1 == null) {
+                return ResponseUtil.errorMsgToClient(MSG_001008, "密码不对！");
             }
-            if (userEntity.getIsPrivate() == 1){
-                if(!Objects.equals(1,userEntity1.getIsPrivate())){
+            if (userEntity.getIsPrivate() == 1) {
+                if (!Objects.equals(1, userEntity1.getIsPrivate())) {
                     return ResponseUtil.errorMsgToClient("您未授权！无法登陆！");
                 }
             }
-            if(userEntity1.getTeacherType() == 1){
+            if (userEntity1.getTeacherType() == 1) {
                 String provincialId = userEntity1.getProvincialId();
                 Page<BusinessDTO> businessManage =
                         adminUserMapper.findBusinessManage(1, provincialId, null, null, "0");
                 List<String> collect = businessManage.getResult().stream().map(
                         BusinessDTO::getUserId
                 ).collect(Collectors.toList());
-                if(!collect.contains(userEntity.getBusinessId())){
-                    return ResponseUtil.errorMsgToClient(MSG_001008,"请选择本省份的店铺！");
+                if (!collect.contains(userEntity.getBusinessId())) {
+                    return ResponseUtil.errorMsgToClient(MSG_001008, "请选择本省份的店铺！");
                 }
             }
             userEntity1.setBusinessId(userEntity.getBusinessId());
             userEntity1.setEquipmentId(userEntity.getEquipmentId());
             userEntity1.setType(userEntity.getType());
             userEntity1.setUserPhone(userEntity.getUserPhone());
-            jsonObject.put("userInfo",userEntity1);
-        }else if(userEntity.getType() == 3){
+            jsonObject.put("userInfo", userEntity1);
+        } else if (userEntity.getType() == 3) {
             UserEntity userEntity1 = userService.loginTeacher(userEntity);
-            if(userEntity1 == null){
-                return ResponseUtil.errorMsgToClient(MSG_001008,"密码不对！");
+            if (userEntity1 == null) {
+                return ResponseUtil.errorMsgToClient(MSG_001008, "密码不对！");
             }
-            if (userEntity.getIsPrivate() == 1){
-                if(!Objects.equals(1,userEntity1.getIsPrivate())){
+            if (userEntity.getIsPrivate() == 1) {
+                if (!Objects.equals(1, userEntity1.getIsPrivate())) {
                     return ResponseUtil.errorMsgToClient("您未授权！无法登陆！");
                 }
             }
@@ -218,14 +210,14 @@ public class UserController {
             userEntity1.setEquipmentId(userEntity.getEquipmentId());
             userEntity1.setType(userEntity.getType());
             userEntity1.setUserPhone(userEntity.getUserPhone());
-            jsonObject.put("userInfo",userEntity1);
+            jsonObject.put("userInfo", userEntity1);
         }
         return ResponseUtil.successToClient(jsonObject);
     }
 
 
     /**
-     *  用户订单   需要 userName  userPhone businessId
+     * 用户订单   需要 userName  userPhone businessId
      *
      * @param
      * @return java.lang.String
@@ -234,7 +226,7 @@ public class UserController {
      * @date 15:50
      */
     @PostMapping("userOrder")
-    public String userOrder(UserEntity userEntity){
+    public String userOrder(UserEntity userEntity) {
         JSONObject jsonObject = new JSONObject();
 
         /**
@@ -245,27 +237,27 @@ public class UserController {
          * 未消耗订单
          */
         List<UserOrderEntity> userOrderEntity1 = userService.userOrder(userEntity);
-        jsonObject.put("consumed",userOrderEntity);
-        jsonObject.put("notConsumed",userOrderEntity1);
+        jsonObject.put("consumed", userOrderEntity);
+        jsonObject.put("notConsumed", userOrderEntity1);
         return ResponseUtil.successToClient(jsonObject);
     }
 
 
     /**
-     *  创建订单  需要
-     *
-     *  orderName （项目名称）
-     *  orderType  （0是固定模式 1是自定义模式）
-     *  price  （价钱）
-     *  totalTimes（总次数）
-     *  businessId （商家id ）
-     *  userName(用户名称)
-     *  userPhone（用户手机号）
-     *  everyTime （每次时长）
-     *  projectTime （总时长）
-     *  equipmentId （设备id）
-     *
-     *  teacherId(老师id  当自定义模式下 传入)
+     * 创建订单  需要
+     * <p>
+     * orderName （项目名称）
+     * orderType  （0是固定模式 1是自定义模式）
+     * price  （价钱）
+     * totalTimes（总次数）
+     * businessId （商家id ）
+     * userName(用户名称)
+     * userPhone（用户手机号）
+     * everyTime （每次时长）
+     * projectTime （总时长）
+     * equipmentId （设备id）
+     * <p>
+     * teacherId(老师id  当自定义模式下 传入)
      *
      * @param orderEntity
      * @return java.lang.String
@@ -274,22 +266,21 @@ public class UserController {
      * @date 20:40
      */
     @PostMapping("submitOrder")
-    public String submitOrder(OrderEntity orderEntity){
+    public String submitOrder(OrderEntity orderEntity) {
         UserEntity userEntity = new UserEntity();
         userEntity.setUserName(orderEntity.getUserName());
-        userEntity.setUserPhone(orderEntity.getUserPhone()+"");
+        userEntity.setUserPhone(orderEntity.getUserPhone() + "");
         userService.isRegister2(userEntity);
         return userService.submitOrder(orderEntity);
     }
 
 
     /**
-     *  发送请求指令
-     *  numberId 订单的唯一id ， 用逗号拼接
-     *  orderId  向设备发送的id  随便取一个就行
-     *  everyTime 时长    多个订单加起来的时长
-     *  equipmentId 设备id
-     *
+     * 发送请求指令
+     * numberId 订单的唯一id ， 用逗号拼接
+     * orderId  向设备发送的id  随便取一个就行
+     * everyTime 时长    多个订单加起来的时长
+     * equipmentId 设备id
      *
      * @param
      * @return java.lang.String
@@ -298,15 +289,15 @@ public class UserController {
      * @date 15:55
      */
     @PostMapping("sendOrder")
-    public String sendOrder(String numberId,String orderId,String everyTime,String equipmentId){
+    public String sendOrder(String numberId, String orderId, String everyTime, String equipmentId) {
 
 
-       return  userService.sendOrder(numberId,orderId,everyTime,equipmentId);
+        return userService.sendOrder(numberId, orderId, everyTime, equipmentId);
     }
 
 
     /**
-     *  商家发起请求
+     * 商家发起请求
      *
      * @param
      * @return java.lang.String
@@ -315,15 +306,14 @@ public class UserController {
      * @date 1:43
      */
     @PostMapping("businessSendOrder")
-    public String businessSendOrder(String equipmentId){
-        return  userService.businessSendOrder(equipmentId);
+    public String businessSendOrder(String equipmentId) {
+        return userService.businessSendOrder(equipmentId);
     }
 
 
-
     /**
-     *  0是 到店
-     *  1是 离店
+     * 0是 到店
+     * 1是 离店
      *
      * @param
      * @return java.lang.String
@@ -332,15 +322,15 @@ public class UserController {
      * @date 0:32
      */
     @PostMapping("teacherToShop")
-    public String teacherToShop(String type,String equipmentId){
-      return   userService.teacherToShop(type,equipmentId);
+    public String teacherToShop(String type, String equipmentId) {
+        return userService.teacherToShop(type, equipmentId);
     }
 
 
     /**
-     *  客户登陆时 选择店铺  userName  userPhone
-     *  商户选择店铺  password
-     *  0是客户  1是商户
+     * 客户登陆时 选择店铺  userName  userPhone
+     * 商户选择店铺  password
+     * 0是客户  1是商户
      *
      * @param userEntity
      * @return java.lang.String
@@ -349,18 +339,17 @@ public class UserController {
      * @date 15:59
      */
     @PostMapping("orderUser")
-    public String orderUser(UserEntity userEntity){
+    public String orderUser(UserEntity userEntity) {
         return userService.orderUser(userEntity);
     }
 
 
-
     @RequestMapping("test")
-    public void test(){
+    public void test() {
         for (int i = 0; i < 30; i++) {
             Random random = new Random();
             int x = random.nextInt(100) + 22;
-            equipmentMapper.addOrderRecord(String.valueOf(x),"");
+            equipmentMapper.addOrderRecord(String.valueOf(x), "");
         }
     }
 }

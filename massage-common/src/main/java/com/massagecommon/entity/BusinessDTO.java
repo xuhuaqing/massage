@@ -33,4 +33,6 @@ public class BusinessDTO {
     private String provincialId;
 
     private Integer isPrivate = 0;
+
+    private Integer timeTotal;
 }

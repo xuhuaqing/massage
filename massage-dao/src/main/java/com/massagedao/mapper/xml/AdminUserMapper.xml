@@ -17,7 +17,7 @@
         </set>
     </update>
     <select id="findBusinessManage" resultType="com.massagecommon.entity.BusinessDTO">
-        select achievement,user_id,user_name,address,password,DATE_FORMAT(create_time,'%Y-%m-%d') as create_time, phone from tbl_user
+        select achievement,user_id,user_name,address,password,DATE_FORMAT(create_time,'%Y-%m-%d') as create_time, phone , time_total from tbl_user
         where user_type = #{type}
         <if test="agentId!=null and agentId!=''">
             and provincial_id = #{agentId}

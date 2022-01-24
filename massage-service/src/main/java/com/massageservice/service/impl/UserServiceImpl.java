@@ -8,11 +8,14 @@ import com.massagecommon.util.ResponseUtil;
 import com.massagedao.mapper.EquipmentMapper;
 import com.massagedao.mapper.UserMapper;
 import com.massageservice.service.UserService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -107,8 +110,6 @@ public class UserServiceImpl implements UserService {
                 return ResponseUtil.toClient(MSG_000004,"老师没有添加该设备！");
             }
         }
-        String s = GenerateRandomCode.generNumCode(7);
-        orderEntity.setId(s);
         /**
          * 体验订单
          */
@@ -121,6 +122,40 @@ public class UserServiceImpl implements UserService {
             orderEntity.setTotalTimes(1);
             orderEntity.setProjectTime(60);
             orderEntity.setEveryTime(60);
+        }
+        //没有老师id 判断为商家下单
+        if(StringUtils.isNotBlank(orderEntity.getTeacherId())){
+            //根据老师手机号 判断是否是经销商下面的老师
+            UserEntity userInfo = userMapper.getUserInfo(orderEntity.getTeacherId(),null, "2");
+            //都不为空 说明是经销商下面的老师
+            if(Objects.nonNull(userInfo) &&
+                    !StringUtils.isAnyBlank(userInfo.getProvincialId(),userInfo.getTeacherParentId())) {
+                UserEntity userInfo1 = userMapper.getUserInfo(null, userInfo.getTeacherParentId(), "3");
+                if (Objects.nonNull(userInfo1)) {
+                    Long timeTotal = Optional.of(userInfo1.getTimeTotal()).orElse(0L);
+                    if (Objects.nonNull(orderEntity.getProjectTime()) && timeTotal >= orderEntity.getProjectTime()) {
+                        Integer projectTime = orderEntity.getProjectTime();
+                        userMapper.updateDistributorTime(userInfo.getTeacherParentId(), timeTotal - projectTime);
+                    }else {
+                        return ResponseUtil.toClient(MSG_000004, "经销商时间余额不足！");
+                    }
+                }
+            }
+        }
+        String s = GenerateRandomCode.generNumCode(7);
+        orderEntity.setId(s);
+        /**
+         * 体验订单
+         */
+        if(orderEntity.getExperience() == 1){
+           /* if(orderEntity.getOrderType() == 1 && orderEntity.getGive().equals("1")){
+                return ResponseUtil.errorMsgToClient("体验订单不可以勾选赠送订单！");
+            }
+            orderEntity.setOrderName("体验订单");
+            orderEntity.setPrice(0);
+            orderEntity.setTotalTimes(1);
+            orderEntity.setProjectTime(60);
+            orderEntity.setEveryTime(60);*/
             userMapper.submitOrder(orderEntity);
             return ResponseUtil.successToClient(orderEntity);
         }

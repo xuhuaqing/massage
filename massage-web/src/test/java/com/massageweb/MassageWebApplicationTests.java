@@ -1,9 +1,16 @@
 package com.massageweb;
 
 import com.alibaba.fastjson.JSONObject;
+import com.massagecommon.entity.OrderEntity;
+import com.massagecommon.entity.UserEntity;
 import com.massagecommon.util.RedisUtil;
+import com.massagecommon.util.ResponseUtil;
 import com.massagedao.mapper.EquipmentMapper;
+import com.massagedao.mapper.UserMapper;
+import com.massageweb.controller.DistributorTimeSetV2;
+import lombok.Data;
 import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,9 +27,13 @@ import java.security.SecureRandom;
 import java.security.Security;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static com.massagecommon.constant.MsgConstant.MSG_000004;
 
 @SpringBootTest
 class MassageWebApplicationTests {
@@ -33,6 +44,16 @@ class MassageWebApplicationTests {
     @Autowired
     private RedisUtil redisUtil;
 
+    @Autowired
+    private UserMapper userMapper;
+
+    @Data
+    static class DistributorTimeModel {
+
+        private String id;
+
+        private String timeTotal;
+    }
     /**
      * 返回数据
      *
@@ -44,6 +65,19 @@ class MassageWebApplicationTests {
      */
     @Test
     void contextLoads() throws Exception {
+        DistributorTimeModel distributorTimeModel = new DistributorTimeModel();
+        distributorTimeModel.setId("639235f79eae11ebb98600163e04392b");
+        //根据老师手机号 判断是否是经销商下面的老师
+        //都不为空 说明是经销商下面的老师
+        //根据老师手机号 判断是否是经销商下面的老师
+        UserEntity parentUser = userMapper.getParentUser(distributorTimeModel.getId());
+        if(Objects.nonNull(parentUser) && StringUtils.isNotBlank(parentUser.getTeacherParentId())){
+            Long distributorTime = userMapper.getDistributorTime(parentUser.getTeacherParentId());
+            System.err.println("1:"+distributorTime);
+        }
+        Long distributorTime = userMapper.getDistributorTime(distributorTimeModel.getId());
+        System.err.println("2:"+distributorTime);
+
        /* String s ="{ID=idvvvvvvvv,QSN=nnnnnnnn,VTA=aaaaaaa,VTB=bbbbbb,VTC=cccccc}";
         StringBuffer s2 = new StringBuffer();
         //1。把要返回的 数据进行加密

@@ -39,5 +39,11 @@ public class UserEntity {
      */
     private Integer isPrivate = 0;
 
+    /**
+     * 经销商id
+     */
+    private String teacherParentId;
+
+    private Long timeTotal;
 
 }
