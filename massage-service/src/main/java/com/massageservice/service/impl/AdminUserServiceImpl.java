@@ -11,7 +11,10 @@ import com.massagecommon.util.*;
 import com.massagedao.mapper.AdminUserMapper;
 import com.massagedao.mapper.BusinessMapper;
 import com.massagedao.mapper.ExternalMapper;
+import com.massagedao.mapper.UserMapper;
 import com.massageservice.service.AdminUserService;
+import com.massageservice.service.UserService;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -46,6 +49,10 @@ public class AdminUserServiceImpl implements AdminUserService
     private ExternalMapper externalService;
     @Autowired
     private RedisUtil redisUtil;
+    @Autowired
+    private UserMapper userMapper;
+    @Autowired
+    private UserService userService;
 
     @Override
     public String adminLogin(AdminCommon adminCommon) {
@@ -254,6 +261,19 @@ public class AdminUserServiceImpl implements AdminUserService
 
     @Override
     public String addEquipment(EquipmentEntity.EquipmentDTO equipmentDTO) {
+        if(StringUtils.isNotBlank(equipmentDTO.getSevenSwitch()) && BooleanUtils.toBoolean(equipmentDTO.getSevenSwitch())){
+            UserEntity business = userMapper.getBusiness(equipmentDTO.getUserName());
+            UserEntity userEntity = registerUser(business);
+
+
+            String s = GenerateRandomCode.generNumCode(7);
+            OrderEntity build = OrderEntity.builder().id(s).orderName("七天体验订单")
+                    .orderType(1).businessId(equipmentDTO.getUserName())
+                    .userName(userEntity.getUserName()).userPhone(userEntity.getUserPhone())
+                    .projectTime(10080).everyTime(1440).totalTimes(100).equipmentId(equipmentDTO.getEquipmentId())
+                    .remarks("七天体验订单").build();
+            userMapper.submitOrder(build);
+        }
         Integer i =  adminUserMapper.isEquipment(equipmentDTO.getEquipmentId());
         if(i == 0){
             equipmentDTO.setId(Integer.parseInt(GenerateRandomCode.generNumCode(7)));
@@ -261,6 +281,15 @@ public class AdminUserServiceImpl implements AdminUserService
         }
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
 
+    }
+
+
+    private UserEntity registerUser(UserEntity business){
+        UserEntity admin = new UserEntity();
+        admin.setUserName("admin");
+        admin.setUserPhone(business.getUserPhone());
+        userMapper.register(admin);
+        return userMapper.isRegister1(admin);
     }
 
     @Override
@@ -490,6 +519,18 @@ public class AdminUserServiceImpl implements AdminUserService
         externalService.privateAddEquipment(equipmentId,userName);
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
     }
+
+    @Override
+    public String addClassificationProject(ProjectEntity.ProjectFour projectFour) {
+        projectFour.setProjectId(UUID.randomUUID().toString().replace("-",""));
+        adminUserMapper.addClassificationProject(projectFour);
+        return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
+    }
+
+    @Override
+    public String deleteClassification(String projectId) {
+        adminUserMapper.deleteClassification(projectId);
+        return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);    }
 
     private ExternalModel getString(long time, String replace, String replace1, TreeMap<String, Object> params, String s2) {
         String sign = SignUtils.getSign(params, time, replace, replace1);

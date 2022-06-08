@@ -201,6 +201,17 @@ public class AdminUserController {
     public String findOneClassification(Integer page,Integer pageSize,String projectId){
         return adminUserService.findOneClassification(page,pageSize,projectId);
     }
+    /**
+    * @Description: 删除
+    * @Param:
+    * @return:
+    * @Author: wushuang
+    * @Date:
+    */
+    @PostMapping("deleteClassification")
+    public String deleteClassification(String projectId){
+        return adminUserService.deleteClassification(projectId);
+    }
 
     /**修改一级图片
      *
@@ -243,6 +254,20 @@ public class AdminUserController {
     @PostMapping("updateClassificationProject")
     public String updateClassificationProject(ProjectEntity.ProjectFour projectFour){
         return adminUserService.updateClassificationProject(projectFour);
+    }
+
+    /**
+     *  修改分类信息
+     *
+     * @param
+     * @return java.lang.String
+     * @methodName updateClassificationProject
+     * @author WuShunag
+     * @date 17:32
+     */
+    @PostMapping("addClassificationProject")
+    public String addClassificationProject(ProjectEntity.ProjectFour projectFour){
+        return adminUserService.addClassificationProject(projectFour);
     }
 
     /**

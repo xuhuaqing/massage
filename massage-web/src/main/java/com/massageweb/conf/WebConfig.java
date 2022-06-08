@@ -40,7 +40,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/img/**").addResourceLocations("file:///webapp/integral/massage/img");
+//        registry.addResourceHandler("/img/**").addResourceLocations("file:///webapp/integral/massage/img");
         registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/");
         registry.addResourceHandler("/templates/**").addResourceLocations("classpath:/templates/");
         registry.addResourceHandler("/code/point/**").addResourceLocations("file:///code/point/");

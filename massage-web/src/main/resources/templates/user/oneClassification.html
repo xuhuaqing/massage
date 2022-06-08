@@ -16,10 +16,14 @@
         <div class="layui-col-md12">
             <div class="layui-card">
                 <div class="layui-card-header">一级分类管理</div>
+                <div class="layui-btn" id="btn-add">
+                    <i class="layui-icon">&#xe608;</i> 添加
+                </div>
                 <div class="layui-card-body">
                     <table class="layui-hide" id="test-table-autowidth" lay-filter="test-table-autowidth"></table>
                     <script type="text/html" id="barDemo">
                         <a class="layui-btn layui-btn-mini" lay-event="edit">编辑</a>
+                        <a class="layui-btn layui-btn-danger layui-btn-mini" lay-event="del">删除</a>
                         <a class="layui-btn layui-btn-mini" lay-event="seeBusinessList">二级分类</a>
                     </script>
                     <div id="test-lpage"></div>
@@ -108,31 +112,55 @@ var data1;
             } else if (obj.event === 'edit') {
                 layer.open({
                     type: 2,
-                    title: '修改图片信息',
+                    title: '修改信息',
                     maxmin: true,
                     area: ['800px', '600px'],
                     shadeClose: false, //点击遮罩关闭
                     shade: 0,
-                    content: 'oneClassificationUpdate',
+                    content: 'classificationUpdate',
                     success: function (layero, index) {
                         var body = layer.getChildFrame('body', index);
                         body.contents().find("#projectId").val(projectId);
-                        body.contents().find("#projectImg").val(projectImg);
-                        body.contents().find("#projectImg1").attr('src',projectImg);
                     }
+                });
+            } else if (obj.event === 'del') {
+                layer.confirm('真的删除吗', function (index) {
+                    layui.$.ajax({
+                        type: 'POST',
+                        url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/deleteClassification?projectId=' + projectId,
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        data: null,
+                        success: function (resp) {
+                            layer.msg("删除成功", {
+                                offset: '15px',
+                                icon: 1,
+                                time: 2000
+                            },function () {
+                                showElement(1, 10);
+                            });
+                        }
+                    });
+                    layui.layer.close(index);
                 });
             }
         });
         layui.$('#btn-add').on('click', function () {
-                layer.open({
-                    type: 2,
-                    title: '添加伙伴',
-                    maxmin: true,
-                    area: ['800px', '600px'],
-                    shadeClose: false, //点击遮罩关闭
-                    shade: 0,
-                    content: 'cooperationPartnerAdd'
-                });
+            layer.open({
+                type: 2,
+                title: '添加分类',
+                maxmin: true,
+                area: ['800px', '600px'],
+                shadeClose: false, //点击遮罩关闭
+                shade: 0,
+                content: 'classificationAdd',
+                success: function (layero, index) {
+                    var body = layer.getChildFrame('body', index);
+                    body.contents().find("#level").val('1');
+                    body.contents().find("#parentId").val('0');
+                }
+            });
         });
     }
 

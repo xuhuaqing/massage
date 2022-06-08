@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
  **/
 @Data
 @Configuration
-@ConfigurationProperties(prefix = "massage-program")
+@ConfigurationProperties(prefix = "zfb-program")
 public class MassageProgramProperties {
 
    private String url;

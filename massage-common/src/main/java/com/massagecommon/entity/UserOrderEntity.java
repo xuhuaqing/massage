@@ -33,10 +33,13 @@ public class UserOrderEntity {
     private Integer everyTime;
 
     private String createTime;
+    private String updateTime;
 
     private String equipmentId;
 
     private String parentId;
 
+    private Integer projectTime;
 
+    private Long expiresTime;
 }

@@ -57,6 +57,7 @@
     <select id="findOneClassification" resultType="com.massagecommon.entity.ProjectEntity$ProjectFour">
         select project_id, project_name , project_img , rotation_chart , rotation_video,total_times,every_times , price from tbl_project
         where parent_id = #{projectId}
+        order by create_time desc
     </select>
     <update id="updOneClassification">
         update tbl_project
@@ -72,6 +73,7 @@
     <update id="updateClassificationProject">
         update tbl_project
         <set>
+            project_name = #{projectFour.projectName},
             rotation_video = #{projectFour.rotationVideo} ,
             rotation_chart = #{projectFour.rotationChart} ,
             total_times  = #{projectFour.totalTimes} ,
@@ -127,10 +129,19 @@
                       ,#{equipmentDTO.startTime} ,#{equipmentDTO.experienceTime}
                       ,#{equipmentDTO.customTime} ,#{equipmentDTO.id} ,#{equipmentDTO.experienceTime}+#{equipmentDTO.customTime});
     </insert>
+    <insert id="addClassificationProject">
+        insert into tbl_project
+         (project_id,parent_id,project_name,rotation_video,rotation_chart,`level`,`text`,total_times,every_times
+        ,price)
+         value
+         (#{projectFour.projectId},#{projectFour.parentId},#{projectFour.projectName},#{projectFour.rotationVideo}
+        ,#{projectFour.rotationChart},#{projectFour.level},#{projectFour.text},#{projectFour.totalTimes}
+        ,#{projectFour.everyTimes},#{projectFour.price})
+    </insert>
     <select id="findOrder" resultMap="findOrder">
         select  times,total_times,number_id  ,order_name,order_type,price,DATE_FORMAT(tbl_order.create_time,'%Y-%m-%d') AS create_time,tbl_order.user_name,tbl_order.user_phone,tbl_user.user_name AS s,
         teacher_id AS teacherId
-        , remarks , tbl_order.parent_id as parentId from tbl_user , tbl_order
+        , remarks , tbl_order.parent_id as parentId , tbl_order.every_time as everyTime from tbl_user , tbl_order
         where tbl_user.user_id = tbl_order.business_id
         and business_id = #{userId}
         <if test='orderName != null and orderName != "" and orderName != "固定" and orderName != "自定"'>
@@ -162,6 +173,7 @@
         <result property="temainingTimes" column="temainingTimes"/>
         <result property="remarks" column="remarks"/>
         <result property="parentId" column="parentId"/>
+        <result property="everyTime" column="everyTime"/>
 
         <collection property="teacherId" javaType="String" column="{teacherId=teacherId}"
                     select="selectTeacherName1"></collection>
@@ -300,6 +312,9 @@
     <delete id="deleteOrder">
         delete from tbl_order
         where number_id = #{id}
+    </delete>
+    <delete id="deleteClassification">
+        delete from tbl_project where project_id = #{projectId}
     </delete>
 
     <select id="exportExcelByBusinessManageAchievement" resultMap="exportExcelByTeacherManage">

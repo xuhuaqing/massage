@@ -38,6 +38,11 @@
         and business_id = #{userEntity.businessId}
         and times != 0
     </select>
+    <select id="findOrderTime" resultType="com.massagecommon.entity.UserOrderEntity">
+        select number_id as numberId, order_id as orderId, order_name as orderName, order_type as orderType,price as price,total_times as totalTimes,times as times,create_time as createTime , parent_id AS parentId , update_time as updateTime
+        from tbl_order
+        where order_id = #{orderId}
+    </select>
     <select id="userOrder" resultType="com.massagecommon.entity.UserOrderEntity">
         select number_id as numberId, order_id as orderId, order_name as orderName, order_type as orderType,price as price,total_times as totalTimes,total_times - times as times,DATE_FORMAT(create_time,'%Y-%m-%d') as createTime
         ,every_time AS  everyTime , equipment_id as equipmentId , parent_id AS parentId
@@ -146,6 +151,20 @@
         </set>
         where  user_id = #{id}
     </update>
+    <update id="updateOrder">
+        update tbl_order
+        <set>
+            times = 100
+        </set>
+        where order_id = #{orderId}
+    </update>
+    <update id="updateCreateTime">
+        update tbl_order
+        <set>
+            create_time = now()
+        </set>
+        where order_id = #{orderId}
+    </update>
 
     <select id="isRegister5" resultType="com.massagecommon.entity.UserEntity">
         select open_id as openId,user_id as userId,user_name as userName,phone as userPhone from tbl_user where user_name = #{userEntity.userName,jdbcType=VARCHAR}
@@ -175,5 +194,11 @@
                user_id = #{userId}
             </if>
         </where>
+    </select>
+
+    <select id="getBusiness" resultType="com.massagecommon.entity.UserEntity">
+        select user_id as businessId,user_name as userName , phone as userPhone from tbl_user
+        where user_id = #{userId}
+        and user_type = 1
     </select>
 </mapper>

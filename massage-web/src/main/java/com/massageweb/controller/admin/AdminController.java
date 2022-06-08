@@ -75,6 +75,10 @@ public class AdminController {
     private String teacherAdd() {
         return "user/teacherAdd";
     }
+    @GetMapping("classificationAdd")
+    private String classificationAdd() {
+        return "user/classificationAdd";
+    }
     @GetMapping("teacherUpdate")
     private String teacherUpdate() {
         return "user/teacherUpdate";

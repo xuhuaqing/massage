@@ -27,6 +27,15 @@
 <form class="layui-form layui-from-pane" action="/admin/poster/addPoster" style="margin-top:20px" method="post">
     <p><input id="projectId" name="projectId" type="hidden">
     <div class="layui-form-item">
+        <label class="layui-form-label">项目名称</label>
+        <div class="layui-input-inline">
+            <input type="text" name="projectName" lay-verify="required"
+                   id="projectName" placeholder="请输入"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
         <label class="layui-form-label">总次数</label>
         <div class="layui-input-inline">
             <input type="text" name="totalTimes" lay-verify="required"
@@ -81,7 +90,7 @@
     <div class="layui-form-item layui-form-text">
         <label class="layui-form-label">描述</label>
         <div class="layui-input-block">
-            <textarea name="text" placeholder="请输入内容" class="layui-textarea"></textarea>
+            <textarea id="text" name="text" placeholder="请输入内容" class="layui-textarea"></textarea>
         </div>
     </div>
     <div class="layui-form-item" style="margin-top:40px">
@@ -187,7 +196,7 @@
                 }
                 //上传成功
                 //路径
-                document.getElementById("rotationVideo").value =res['msg'];
+                document.getElementById("rotationVideo").value =res['data'];
             }
         });
 
@@ -260,7 +269,7 @@
             dataType: "json",
             success: function (result) {
                 var date = result.data;
-
+                layui.$("#projectName").val(date.projectName);
                 layui.$("#totalTimes").val(date.totalTimes);
                 layui.$("#everyTimes").val(date.everyTimes);
                 layui.$("#text").val(date.text);
@@ -272,8 +281,8 @@
                         + '"height="92px" width="92px" class="layui-upload-img uploadImgPreView">')
                 }
                 layui.$('#rotationChart').val(date.rotationChart);
-                $('#rotationVideo1').attr('src', date.rotationVideo);
-                $('#rotationVideo').val(date.rotationVideo);
+                layui.$('#rotationVideo1').attr('src', date.rotationVideo);
+                layui.$('#rotationVideo').val(date.rotationVideo);
                 layui.form.render("select");
             }
         });

@@ -1,6 +1,8 @@
 package com.massageservice.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
 import com.massagecommon.entity.*;
 import com.massagecommon.util.GenerateRandomCode;
 import com.massagecommon.util.RedisUtil;
@@ -8,19 +10,21 @@ import com.massagecommon.util.ResponseUtil;
 import com.massagedao.mapper.EquipmentMapper;
 import com.massagedao.mapper.UserMapper;
 import com.massageservice.service.UserService;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.massagecommon.constant.MsgConstant.MSG_000004;
 
@@ -86,7 +90,45 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<UserOrderEntity> userOrder(UserEntity userEntity) {
-        return userMapper.userOrder(userEntity);
+        List<UserOrderEntity> userOrderEntities = userMapper.userOrder(userEntity);
+        List<UserOrderEntity> objects = Lists.newArrayList();
+         userOrderEntities = userOrderEntities.stream().map(
+                item -> {
+                    if (Objects.equals("七天体验订单", item.getOrderName())
+                            && Objects.equals(100, item.getTotalTimes()) && compareTime(item)) {
+                            objects.add(item);
+                    }
+                    return item;
+                }
+        ).collect(Collectors.toList());
+        if(objects.size() > 0){
+             List<String> collect = objects.stream().map(UserOrderEntity::getOrderId).collect(Collectors.toList());
+             for (String s : collect) {
+                 userMapper.updateOrder(s);
+             }
+             return userMapper.userOrder(userEntity);
+         }
+        return userOrderEntities;
+    }
+
+    private boolean compareTime(UserOrderEntity userEntity){
+        UserOrderEntity orderTime = userMapper.findOrderTime(userEntity.getOrderId());
+        String updateTime = orderTime.getUpdateTime();
+        if(StringUtils.isBlank(updateTime)){
+            return false;
+        }
+        String createTime = orderTime.getCreateTime();
+        SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        long l = System.currentTimeMillis();
+        try {
+            long time = sd.parse(createTime).getTime();
+            long expiresTime = time + 604800000;
+            userEntity.setExpiresTime(expiresTime);
+            return l > expiresTime;
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     @Override
@@ -212,7 +254,15 @@ public class UserServiceImpl implements UserService {
         if(integer1 == 1){
             return ResponseUtil.toClient(MSG_000004,"老师没有添加该设备！");
         }
-               String value = "{ID="+equipmentId+",QSN=nnnnnnnnxhq,VTA="+everyTime+",VTB="+orderId+",VTC=0}";
+
+        UserOrderEntity orderTime = userMapper.findOrderTime(orderId);
+        if(Objects.equals("七天体验订单", orderTime.getOrderName())
+                && Objects.equals(100, orderTime.getTotalTimes()) && StringUtils.isBlank(orderTime.getUpdateTime())){
+            userMapper.updateCreateTime(orderId);
+        }
+
+
+        String value = "{ID="+equipmentId+",QSN=nnnnnnnnxhq,VTA="+everyTime+",VTB="+orderId+",VTC=0}";
                Object o = redisUtil.get(equipmentId);
                if(o == null){
                    boolean set = redisUtil.set(equipmentId, value);

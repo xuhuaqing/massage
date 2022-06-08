@@ -71,4 +71,8 @@ public interface AdminUserService {
     String startEq(String device_number, String status);
 
     String privateAddEquipment(String equipmentId, String userName);
+
+    String addClassificationProject(ProjectEntity.ProjectFour projectFour);
+
+    String deleteClassification(String projectId);
 }

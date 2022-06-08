@@ -41,6 +41,8 @@ public interface UserMapper {
      */
     List<UserOrderEntity> findOrder(@Param("userEntity") UserEntity userEntity);
 
+    UserOrderEntity findOrderTime(@Param("orderId") String orderId);
+
     /**
      * 用户未消耗订单
      *
@@ -152,4 +154,10 @@ public interface UserMapper {
     UserEntity getUserInfo(@Param("phone")String phone,@Param("userId")String userId,@Param("type")String type);
 
     UserEntity getParentUser(@Param("userId")String userId);
+
+    UserEntity getBusiness(@Param("userId")String userId);
+
+    void updateOrder(@Param("orderId")String orderId);
+
+    void updateCreateTime(@Param("orderId")String orderId);
 }

@@ -56,7 +56,9 @@ public class ProjectEntity {
         private String totalTimes;
         private String everyTimes;
         private String text;
-        private double price;
+        private String level;
+        private Double price;
+        private String parentId;
     }
 
     }

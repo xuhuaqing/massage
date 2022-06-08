@@ -17,7 +17,7 @@ spring:
     port: 6379
     database: 8
 zfb-program:
-  url: http://massage.1mmkj.com/massage/img/massageImg/
+  url: http://massage.1mmkj.com/img/
   image-upload-url: /webapp/integral/massage/img
   image-upload-path:
     prefix: /upload/clothingstore

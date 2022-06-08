@@ -332,4 +332,8 @@ public interface AdminUserMapper {
 
 
     void updatePrivate(String userId);
+
+    void addClassificationProject(@Param("projectFour") ProjectEntity.ProjectFour projectFour);
+
+    void deleteClassification(@Param("projectId") String projectId);
 }

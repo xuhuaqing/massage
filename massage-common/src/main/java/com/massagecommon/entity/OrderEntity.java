@@ -1,6 +1,7 @@
 package com.massagecommon.entity;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.tomcat.jni.User;
@@ -13,6 +14,7 @@ import org.apache.tomcat.jni.User;
 @Data
 @NoArgsConstructor                 //无参构造
 @AllArgsConstructor
+@Builder
 public class OrderEntity extends UserEntity {
 
 

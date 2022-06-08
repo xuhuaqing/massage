@@ -61,7 +61,7 @@ public class ProjectController {
      * @date 19:27
      */
     @GetMapping("projectDetails")
-    public String projectDetails(String projectId){
+    public String projectDetails(@RequestParam(value = "projectId",required = false) String projectId){
         return projectService.projectDetails(projectId);
     }
 

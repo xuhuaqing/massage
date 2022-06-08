@@ -3,6 +3,7 @@ package com.massageweb;
 import com.alibaba.fastjson.JSONObject;
 import com.massagecommon.entity.OrderEntity;
 import com.massagecommon.entity.UserEntity;
+import com.massagecommon.entity.UserOrderEntity;
 import com.massagecommon.util.RedisUtil;
 import com.massagecommon.util.ResponseUtil;
 import com.massagedao.mapper.EquipmentMapper;
@@ -65,6 +66,16 @@ class MassageWebApplicationTests {
      */
     @Test
     void contextLoads() throws Exception {
+
+
+
+        UserOrderEntity orderTime = userMapper.findOrderTime("172270");
+        if(Objects.equals("七天体验订单", orderTime.getOrderName())
+                && Objects.equals(100, orderTime.getTotalTimes()) && StringUtils.isBlank(orderTime.getUpdateTime())){
+            userMapper.updateCreateTime("172270");
+        }
+
+
         DistributorTimeModel distributorTimeModel = new DistributorTimeModel();
         distributorTimeModel.setId("639235f79eae11ebb98600163e04392b");
         //根据老师手机号 判断是否是经销商下面的老师

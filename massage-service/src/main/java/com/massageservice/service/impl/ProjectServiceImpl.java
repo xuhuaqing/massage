@@ -50,8 +50,8 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public String projectDetails(String projectId) {
         ProjectEntity.ProjectDetails projectDetails = projectMapper.projectDetails(projectId);
-        String s = projectName(projectId,new StringBuffer());
-        projectDetails.setProjectName(s);
+     //   String s = projectName(projectId,new StringBuffer());
+       // projectDetails.setProjectName(s);
         return ResponseUtil.successToClient(projectDetails);
     }
 

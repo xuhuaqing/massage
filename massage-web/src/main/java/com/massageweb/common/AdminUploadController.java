@@ -94,7 +94,7 @@ public class AdminUploadController {
         }
         jsonObjectOut.put("code", SUCCESS_ADMIN_CODE);
         jsonObjectOut.put("msg", SUCCESS_MSG);
-        jsonObjectOut.put("data", map);
+        jsonObjectOut.put("data", sbs.toString());
         return jsonObjectOut.toString();
     }
 
