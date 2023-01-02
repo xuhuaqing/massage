@@ -12,5 +12,6 @@
     <file url="file://$PROJECT_DIR$/massage-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/massage-web" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/massage-web/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/massage-web/src/main/resources" charset="UTF-8" />
   </component>
 </project>

@@ -42,4 +42,8 @@ public class UserOrderEntity {
     private Integer projectTime;
 
     private Long expiresTime;
+
+    private String startTime;
+
+    private Integer version;
 }

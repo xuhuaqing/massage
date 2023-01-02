@@ -40,8 +40,15 @@
     </select>
     <select id="findOrderTime" resultType="com.massagecommon.entity.UserOrderEntity">
         select number_id as numberId, order_id as orderId, order_name as orderName, order_type as orderType,price as price,total_times as totalTimes,times as times,create_time as createTime , parent_id AS parentId , update_time as updateTime
+        , start_time as startTime, version
         from tbl_order
         where order_id = #{orderId}
+    </select>
+    <select id="findOrderTimebynumberId" resultType="com.massagecommon.entity.UserOrderEntity">
+        select number_id as numberId, order_id as orderId, order_name as orderName, order_type as orderType,price as price,total_times as totalTimes,times as times,create_time as createTime , parent_id AS parentId , update_time as updateTime
+        , start_time as startTime, version
+        from tbl_order
+        where number_id = #{numberId}
     </select>
     <select id="userOrder" resultType="com.massagecommon.entity.UserOrderEntity">
         select number_id as numberId, order_id as orderId, order_name as orderName, order_type as orderType,price as price,total_times as totalTimes,total_times - times as times,DATE_FORMAT(create_time,'%Y-%m-%d') as createTime
@@ -161,9 +168,9 @@
     <update id="updateCreateTime">
         update tbl_order
         <set>
-            create_time = now()
+            start_time = now()
         </set>
-        where order_id = #{orderId}
+        where number_id = #{orderId}
     </update>
 
     <select id="isRegister5" resultType="com.massagecommon.entity.UserEntity">

@@ -43,6 +43,8 @@ public interface UserMapper {
 
     UserOrderEntity findOrderTime(@Param("orderId") String orderId);
 
+    UserOrderEntity findOrderTimebynumberId(@Param("numberId") String numberId);
+
     /**
      * 用户未消耗订单
      *

@@ -55,6 +55,17 @@ class MassageWebApplicationTests {
 
         private String timeTotal;
     }
+
+
+    @Test
+    void contextLoads1() {
+        UserOrderEntity orderTime = userMapper.findOrderTimebynumberId("25");
+        if(Objects.isNull(orderTime.getStartTime())){
+            userMapper.updateCreateTime("25");
+        }
+
+    }
+
     /**
      * 返回数据
      *

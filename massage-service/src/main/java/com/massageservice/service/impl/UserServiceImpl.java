@@ -47,8 +47,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserEntity isRegister(UserEntity userEntity) {
-      UserEntity userEntity1 =  userMapper.isRegister1(userEntity);
-      if(userEntity1 == null){
+        UserEntity userEntity1 = userMapper.isRegister1(userEntity);
+        if (userEntity1 == null) {
 //          UserEntity userEntity2 =  userMapper.isRegister1(userEntity);
 //            if(userEntity2 == null){
 //                userMapper.register(userEntity);
@@ -61,20 +61,20 @@ public class UserServiceImpl implements UserService {
 //                    return register;
 //            }
             return null;
-      }else {
-          String userPhone = userEntity1.getUserPhone();
-          if(userEntity1.getUserName().equals(userEntity.getUserName()) && userPhone.substring(userPhone.length() - 4).equals(userEntity.getUserPhone().substring(userEntity.getUserPhone().length() -4 ))){
-              userEntity1.setBusinessId(userEntity.getBusinessId());
-              return  userEntity1;
-          }
+        } else {
+            String userPhone = userEntity1.getUserPhone();
+            if (userEntity1.getUserName().equals(userEntity.getUserName()) && userPhone.substring(userPhone.length() - 4).equals(userEntity.getUserPhone().substring(userEntity.getUserPhone().length() - 4))) {
+                userEntity1.setBusinessId(userEntity.getBusinessId());
+                return userEntity1;
+            }
 
-          return null;
+            return null;
 
-      }
+        }
     }
 
     /**
-     *  查询用户订单
+     * 查询用户订单
      *
      * @param
      * @return java.util.List<com.massagecommon.entity.UserOrderEntity>
@@ -92,36 +92,35 @@ public class UserServiceImpl implements UserService {
     public List<UserOrderEntity> userOrder(UserEntity userEntity) {
         List<UserOrderEntity> userOrderEntities = userMapper.userOrder(userEntity);
         List<UserOrderEntity> objects = Lists.newArrayList();
-         userOrderEntities = userOrderEntities.stream().map(
+        userOrderEntities = userOrderEntities.stream().map(
                 item -> {
                     if (Objects.equals("七天体验订单", item.getOrderName())
                             && Objects.equals(100, item.getTotalTimes()) && compareTime(item)) {
-                            objects.add(item);
+                        objects.add(item);
                     }
                     return item;
                 }
         ).collect(Collectors.toList());
-        if(objects.size() > 0){
-             List<String> collect = objects.stream().map(UserOrderEntity::getOrderId).collect(Collectors.toList());
-             for (String s : collect) {
-                 userMapper.updateOrder(s);
-             }
-             return userMapper.userOrder(userEntity);
-         }
+        if (objects.size() > 0) {
+            List<String> collect = objects.stream().map(UserOrderEntity::getOrderId).collect(Collectors.toList());
+            for (String s : collect) {
+                userMapper.updateOrder(s);
+            }
+            return userMapper.userOrder(userEntity);
+        }
         return userOrderEntities;
     }
 
-    private boolean compareTime(UserOrderEntity userEntity){
+    private boolean compareTime(UserOrderEntity userEntity) {
         UserOrderEntity orderTime = userMapper.findOrderTime(userEntity.getOrderId());
-        String updateTime = orderTime.getUpdateTime();
-        if(StringUtils.isBlank(updateTime)){
+        String startTime = orderTime.getStartTime();
+        if (StringUtils.isBlank(startTime)) {
             return false;
         }
-        String createTime = orderTime.getCreateTime();
         SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         long l = System.currentTimeMillis();
         try {
-            long time = sd.parse(createTime).getTime();
+            long time = sd.parse(startTime).getTime();
             long expiresTime = time + 604800000;
             userEntity.setExpiresTime(expiresTime);
             return l > expiresTime;
@@ -142,21 +141,21 @@ public class UserServiceImpl implements UserService {
         /**
          * 判断该设备下架了吗
          */
-        if(orderEntity.getOrderType().equals("1")){
+        if (orderEntity.getOrderType().equals("1")) {
             Integer integer = equipmentMapper.isdelete(orderEntity.getEquipmentId());
-            if(integer == 1){
-                return ResponseUtil.toClient(MSG_000004,"设备停用！");
+            if (integer == 1) {
+                return ResponseUtil.toClient(MSG_000004, "设备停用！");
             }
-            Integer integer1 =  equipmentMapper.isAddEquipment(orderEntity.getEquipmentId());
-            if(integer1 == 1){
-                return ResponseUtil.toClient(MSG_000004,"老师没有添加该设备！");
+            Integer integer1 = equipmentMapper.isAddEquipment(orderEntity.getEquipmentId());
+            if (integer1 == 1) {
+                return ResponseUtil.toClient(MSG_000004, "老师没有添加该设备！");
             }
         }
         /**
          * 体验订单
          */
-        if(orderEntity.getExperience() == 1){
-            if(orderEntity.getOrderType() == 1 && orderEntity.getGive().equals("1")){
+        if (orderEntity.getExperience() == 1) {
+            if (orderEntity.getOrderType() == 1 && orderEntity.getGive().equals("1")) {
                 return ResponseUtil.errorMsgToClient("体验订单不可以勾选赠送订单！");
             }
             orderEntity.setOrderName("体验订单");
@@ -166,19 +165,19 @@ public class UserServiceImpl implements UserService {
             orderEntity.setEveryTime(60);
         }
         //没有老师id 判断为商家下单
-        if(StringUtils.isNotBlank(orderEntity.getTeacherId())){
+        if (StringUtils.isNotBlank(orderEntity.getTeacherId())) {
             //根据老师手机号 判断是否是经销商下面的老师
-            UserEntity userInfo = userMapper.getUserInfo(orderEntity.getTeacherId(),null, "2");
+            UserEntity userInfo = userMapper.getUserInfo(orderEntity.getTeacherId(), null, "2");
             //都不为空 说明是经销商下面的老师
-            if(Objects.nonNull(userInfo) &&
-                    !StringUtils.isAnyBlank(userInfo.getProvincialId(),userInfo.getTeacherParentId())) {
+            if (Objects.nonNull(userInfo) &&
+                    !StringUtils.isAnyBlank(userInfo.getProvincialId(), userInfo.getTeacherParentId())) {
                 UserEntity userInfo1 = userMapper.getUserInfo(null, userInfo.getTeacherParentId(), "3");
                 if (Objects.nonNull(userInfo1)) {
                     Long timeTotal = Optional.of(userInfo1.getTimeTotal()).orElse(0L);
                     if (Objects.nonNull(orderEntity.getProjectTime()) && timeTotal >= orderEntity.getProjectTime()) {
                         Integer projectTime = orderEntity.getProjectTime();
                         userMapper.updateDistributorTime(userInfo.getTeacherParentId(), timeTotal - projectTime);
-                    }else {
+                    } else {
                         return ResponseUtil.toClient(MSG_000004, "经销商时间余额不足！");
                     }
                 }
@@ -189,7 +188,7 @@ public class UserServiceImpl implements UserService {
         /**
          * 体验订单
          */
-        if(orderEntity.getExperience() == 1){
+        if (orderEntity.getExperience() == 1) {
            /* if(orderEntity.getOrderType() == 1 && orderEntity.getGive().equals("1")){
                 return ResponseUtil.errorMsgToClient("体验订单不可以勾选赠送订单！");
             }
@@ -205,23 +204,23 @@ public class UserServiceImpl implements UserService {
         /**
          * 这是赠送订单
          */
-        if(orderEntity.getOrderType() == 1 && orderEntity.getGive().equals("1")){
+        if (orderEntity.getOrderType() == 1 && orderEntity.getGive().equals("1")) {
             s = GenerateRandomCode.generNumCode(7);
             //判断老师身份
-            if(orderEntity.getTeacherType() == 1){
-                if(orderEntity.getGiveTotalTimes() > orderEntity.getTotalTimes() || orderEntity.getProjectTime() > orderEntity.getGiveProjectTime()){
+            if (orderEntity.getTeacherType() == 1) {
+                if (orderEntity.getGiveTotalTimes() > orderEntity.getTotalTimes() || orderEntity.getProjectTime() > orderEntity.getGiveProjectTime()) {
                     return ResponseUtil.errorMsgToClient("赠送订单次数/时长不可大于原订单时长！");
                 }
-                userMapper.giveOrder(orderEntity,s);
+                userMapper.giveOrder(orderEntity, s);
             }
-            userMapper.giveOrder(orderEntity,s);
+            userMapper.giveOrder(orderEntity, s);
         }
         return ResponseUtil.successToClient(orderEntity);
     }
 
 
     /**
-     *  老师登陆
+     * 老师登陆
      *
      * @param userEntity
      * @return com.massagecommon.entity.UserEntity
@@ -231,7 +230,7 @@ public class UserServiceImpl implements UserService {
      */
     @Override
     public UserEntity loginTeacher(UserEntity userEntity) {
-        return  userMapper.loginTeacher(userEntity);
+        return userMapper.loginTeacher(userEntity);
     }
 
 
@@ -247,100 +246,101 @@ public class UserServiceImpl implements UserService {
          * 判断该设备下架了吗
          */
         Integer integer = equipmentMapper.isdelete(equipmentId);
-        if(integer == 1){
-            return ResponseUtil.toClient(MSG_000004,"设备停用！");
+        if (integer == 1) {
+            return ResponseUtil.toClient(MSG_000004, "设备停用！");
         }
-        Integer integer1 =  equipmentMapper.isAddEquipment(equipmentId);
-        if(integer1 == 1){
-            return ResponseUtil.toClient(MSG_000004,"老师没有添加该设备！");
-        }
-
-        UserOrderEntity orderTime = userMapper.findOrderTime(orderId);
-        if(Objects.equals("七天体验订单", orderTime.getOrderName())
-                && Objects.equals(100, orderTime.getTotalTimes()) && StringUtils.isBlank(orderTime.getUpdateTime())){
-            userMapper.updateCreateTime(orderId);
+        Integer integer1 = equipmentMapper.isAddEquipment(equipmentId);
+        if (integer1 == 1) {
+            return ResponseUtil.toClient(MSG_000004, "老师没有添加该设备！");
         }
 
+        UserOrderEntity orderTime = userMapper.findOrderTimebynumberId(numberId);
+        if (Objects.isNull(orderTime.getStartTime())) {
+            userMapper.updateCreateTime(numberId);
+        }
 
-        String value = "{ID="+equipmentId+",QSN=nnnnnnnnxhq,VTA="+everyTime+",VTB="+orderId+",VTC=0}";
-               Object o = redisUtil.get(equipmentId);
-               if(o == null){
-                   boolean set = redisUtil.set(equipmentId, value);
-                   if(set){
-                       String[] split = numberId.split(",");
-                       String sq = GenerateRandomCode.generNumCode(7);
-                       for (String s : split) {
-                           Integer i = userMapper.selectVersion(s);
-                           Integer q = userMapper.selectTotal(s);
-                           if(i+1<=q){
-                               userMapper.sendOrder(s,sq);
-                           }
-                       }
 
-                       executorService.execute(
-                               () ->{
-                                   String[] split1 = numberId.split(",");
-                                   for (String s : split1) {
-                                       String id = equipmentMapper.selectParentId(s);
-                                       if(id.equals("0")){
-                                           equipmentMapper.addOrderRecord(s,equipmentId);
-                                       }else {
-                                           equipmentMapper.addOrderRecord(id,equipmentId);
-                                       }
-                                   }
-                               }
-                       );
-                       // userMapper.sendOrder(numberId,sq);
-                       return ResponseUtil.successToClient();
-                   }
+        String value = "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + everyTime + ",VTB=" + orderId + ",VTC=0}";
+        Object o = redisUtil.get(equipmentId);
+        if (o == null) {
+            boolean set = redisUtil.set(equipmentId, value);
+            if (set) {
+                String[] split = numberId.split(",");
+                String sq = GenerateRandomCode.generNumCode(7);
+                for (String s : split) {
+                    Integer i = userMapper.selectVersion(s);
+                    Integer q = userMapper.selectTotal(s);
+                    if (i + 1 <= q) {
+                        userMapper.sendOrder(s, sq);
+                    }
+                }
 
-               }else {
-                   //设备时长id
-                   String string = o.toString();
-                   String timeId =  userMapper.findOrderByBusiness(equipmentId);
-                   if(string.indexOf(timeId)>0 && string.indexOf(equipmentId)>0){
-                       //这里 说明商家 在redis里面存着 （在使用） (明文)
-                       String  o1 = redisUtil.get("returnMsg" + equipmentId).toString();
-                       String s = regComp(o1);
-                       System.err.println("设备id="+equipmentId+",时间="+s);
+                executorService.execute(
+                        () -> {
+                            String[] split1 = numberId.split(",");
+                            for (String s : split1) {
+                                String id = equipmentMapper.selectParentId(s);
+                                if (id.equals("0")) {
+                                    equipmentMapper.addOrderRecord(s, equipmentId);
+                                } else {
+                                    equipmentMapper.addOrderRecord(id, equipmentId);
+                                }
+                            }
+                        }
+                );
+                // userMapper.sendOrder(numberId,sq);
+                return ResponseUtil.successToClient();
+            }
 
-                       userMapper.updateTime(equipmentId,s);
-                       //存的也是明文
-                       boolean set = redisUtil.set(equipmentId, value);
-                       if(set){
-                           // userMapper.sendOrder(numberId,sq);
-                           String[] split = numberId.split(",");
-                           String sq = GenerateRandomCode.generNumCode(7);
-                           for (String s1 : split) {
-                               Integer i = userMapper.selectVersion(s1);
-                               Integer q = userMapper.selectTotal(s1);
-                               if(i+1<=q){
-                                   userMapper.sendOrder(s1,sq);
-                               }
-                           }
+        } else {
+            //设备时长id
+            String string = o.toString();
+            System.err.println("设备时长：" + string);
+            String timeId = userMapper.findOrderByBusiness(equipmentId);
+            if (string.indexOf(timeId) > 0 && string.indexOf(equipmentId) > 0) {
+                //这里 说明商家 在redis里面存着 （在使用） (明文)
 
-                           executorService.execute(
-                                   () ->{
-                                       String[] split1 = numberId.split(",");
-                                       for (String s2 : split1) {
-                                           String id = equipmentMapper.selectParentId(s2);
-                                           if(id.equals("0")){
-                                               equipmentMapper.addOrderRecord(s2,equipmentId);
-                                           }else {
-                                               equipmentMapper.addOrderRecord(id,equipmentId);
-                                           }
-                                       }
-                                   }
-                           );
-                           return ResponseUtil.successToClient();
-                       }
-                   }
-                   Long aLong = redisUtil.listSize("lineUp" + equipmentId);
-                   //redisUtil.lPush("lineUp"+equipmentId,value);
-                   return ResponseUtil.errorMsgToClient("您前面还有"+aLong+1+"人在使用仪器 ，请等待！");
-               }
+                String o1 = redisUtil.get("returnMsg" + equipmentId).toString();
+                String s = regComp(o1);
+                System.err.println("设备id=" + equipmentId + ",时间=" + s);
 
-     /*      return ResponseUtil.successToClient();*/
+                userMapper.updateTime(equipmentId, s);
+                //存的也是明文
+                boolean set = redisUtil.set(equipmentId, value);
+                if (set) {
+                    // userMapper.sendOrder(numberId,sq);
+                    String[] split = numberId.split(",");
+                    String sq = GenerateRandomCode.generNumCode(7);
+                    for (String s1 : split) {
+                        Integer i = userMapper.selectVersion(s1);
+                        Integer q = userMapper.selectTotal(s1);
+                        if (i + 1 <= q) {
+                            userMapper.sendOrder(s1, sq);
+                        }
+                    }
+
+                    executorService.execute(
+                            () -> {
+                                String[] split1 = numberId.split(",");
+                                for (String s2 : split1) {
+                                    String id = equipmentMapper.selectParentId(s2);
+                                    if (id.equals("0")) {
+                                        equipmentMapper.addOrderRecord(s2, equipmentId);
+                                    } else {
+                                        equipmentMapper.addOrderRecord(id, equipmentId);
+                                    }
+                                }
+                            }
+                    );
+                    return ResponseUtil.successToClient();
+                }
+            }
+            Long aLong = redisUtil.listSize("lineUp" + equipmentId);
+            //redisUtil.lPush("lineUp"+equipmentId,value);
+            return ResponseUtil.errorMsgToClient("您前面还有" + aLong + 1 + "人在使用仪器 ，请等待！");
+        }
+
+        /*      return ResponseUtil.successToClient();*/
         return null;
     }
 
@@ -351,18 +351,18 @@ public class UserServiceImpl implements UserService {
          * 判断该设备下架了吗
          */
         Integer integer = equipmentMapper.isdelete(equipmentId);
-        if(integer == 1){
-            return ResponseUtil.toClient(MSG_000004,"设备停用！");
+        if (integer == 1) {
+            return ResponseUtil.toClient(MSG_000004, "设备停用！");
         }
-        Integer integer1 =  equipmentMapper.isAddEquipment(equipmentId);
-        if(integer1 == 1){
-            return ResponseUtil.toClient(MSG_000004,"老师没有添加该设备！");
+        Integer integer1 = equipmentMapper.isAddEquipment(equipmentId);
+        if (integer1 == 1) {
+            return ResponseUtil.toClient(MSG_000004, "老师没有添加该设备！");
         }
 
-            EquipmentEntity.EquipmentDTO equipmentDTO  =  userMapper.businessSendOrder(equipmentId);
-            String value = "{ID="+equipmentId+",QSN=nnnnnnnnxhq,VTA="+equipmentDTO.getStartTime()+",VTB="+equipmentDTO.getNumber()+",VTC=0}";
-            redisUtil.set(equipmentId,value);
-            return ResponseUtil.successToClient();
+        EquipmentEntity.EquipmentDTO equipmentDTO = userMapper.businessSendOrder(equipmentId);
+        String value = "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + equipmentDTO.getStartTime() + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0}";
+        redisUtil.set(equipmentId, value);
+        return ResponseUtil.successToClient();
 
     }
 
@@ -374,30 +374,30 @@ public class UserServiceImpl implements UserService {
          * 判断该设备下架了吗
          */
         Integer integer = equipmentMapper.isdelete(equipmentId);
-        if(integer == 1){
-            return ResponseUtil.toClient(MSG_000004,"设备停用！");
+        if (integer == 1) {
+            return ResponseUtil.toClient(MSG_000004, "设备停用！");
         }
-        Integer integer1 =  equipmentMapper.isAddEquipment(equipmentId);
-        if(integer1 == 1){
-            return ResponseUtil.toClient(MSG_000004,"老师没有添加该设备！");
+        Integer integer1 = equipmentMapper.isAddEquipment(equipmentId);
+        if (integer1 == 1) {
+            return ResponseUtil.toClient(MSG_000004, "老师没有添加该设备！");
         }
 
-        EquipmentEntity.EquipmentDTO equipmentDTO  =  userMapper.businessSendOrder(equipmentId);
-        Integer o = type.equals("0")? 200:0;
-        String value = "{ID="+equipmentId+",QSN=nnnnnnnnxhq,VTA="+o+",VTB="+equipmentDTO.getNumber()+",VTC=0}";
-        redisUtil.set(equipmentId,value);
+        EquipmentEntity.EquipmentDTO equipmentDTO = userMapper.businessSendOrder(equipmentId);
+        Integer o = type.equals("0") ? 200 : 0;
+        String value = "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + o + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0}";
+        redisUtil.set(equipmentId, value);
 
         //老师到店
-        equipmentMapper.teacherToShop(o,equipmentId);
+        equipmentMapper.teacherToShop(o, equipmentId);
         return ResponseUtil.successToClient();
     }
 
     @Override
     public String orderUser(UserEntity userEntity) {
-        if(userEntity.getType() == 0){
+        if (userEntity.getType() == 0) {
             List<BusinessEntity> businessDTO = userMapper.orderUser(userEntity);
             return ResponseUtil.successToClient(businessDTO);
-        }else if (userEntity.getType() == 1){
+        } else if (userEntity.getType() == 1) {
             List<BusinessEntity> businessDTO = userMapper.getbusinessList(userEntity.getPassword());
             return ResponseUtil.successToClient(businessDTO);
         }
@@ -406,8 +406,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void isRegister2(UserEntity userEntity) {
-        UserEntity userEntity2 =  userMapper.isRegister1(userEntity);
-        if(userEntity2 == null){
+        UserEntity userEntity2 = userMapper.isRegister1(userEntity);
+        if (userEntity2 == null) {
             userMapper.register2(userEntity);
         }
     }
@@ -421,7 +421,7 @@ public class UserServiceImpl implements UserService {
         String comp1 = "[\\s\\S]*([QTM=]\\d*)[\\s\\S]*";
         //截取波|第前面数字
         if (item.matches(comp1)) {
-            num = item.replaceFirst(comp1, "$1").replaceAll(reg, "").replace("=","");
+            num = item.replaceFirst(comp1, "$1").replaceAll(reg, "").replace("=", "");
         }
         return num;
     }

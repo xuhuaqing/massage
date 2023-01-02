@@ -234,7 +234,7 @@ public class RedisUtil {
         return redisTemplate.expire(key, expireTime, TimeUnit.SECONDS);
     }
 
-    /**
+    /**watch com.massagecommon.util.RedisUtil set '{params,returnObj,throwExp}' -v -n 5 -x 3 '1==1'
      * 写入缓存
      *
      * @param key
