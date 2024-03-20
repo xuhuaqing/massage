@@ -8,7 +8,7 @@ import com.massagecommon.util.RedisUtil;
 import com.massagecommon.util.ResponseUtil;
 import com.massagedao.mapper.EquipmentMapper;
 import com.massagedao.mapper.UserMapper;
-import com.massageweb.controller.DistributorTimeSetV2;
+//import com.massageweb.controller.DistributorTimeSetV2;
 import lombok.Data;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;

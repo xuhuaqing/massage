@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.PostConstruct;
 import java.io.IOException;
 
 
@@ -27,6 +28,10 @@ public class Equipment {
     @Value("${massage.TcpService}")
     public int SERVICE_PORT;
 
+//    @PostConstruct
+//    public void  init(){
+//        service.startService(SERVICE_IP,SERVICE_PORT);
+//    }
     @RequestMapping("facStatus")
     public void test() throws IOException {
         service.startService(SERVICE_IP,SERVICE_PORT);

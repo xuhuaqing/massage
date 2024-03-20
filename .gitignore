@@ -1,0 +1,6 @@
+# 项目排除路径
+/massage-base/target/
+/massage-common/target/
+/massage-dao/target/
+/massage-service/target/
+/massage-web/target/
