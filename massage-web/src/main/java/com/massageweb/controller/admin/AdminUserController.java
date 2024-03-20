@@ -127,8 +127,8 @@ public class AdminUserController {
      * @date 2:07
      */
     @PostMapping("findBusinessManage")
-    public String findBusinessManage(Integer page,Integer pageSize , Integer type,@RequestParam(value = "agentId",required = false) String agentId,@RequestParam(value = "teacherType",required = false) String teacherType,@RequestParam(value = "userId",required = false) String userId,@RequestParam(value = "isPrivate",required = false) String isPrivate){
-        return adminUserService.findBusinessManage(page,pageSize,type,agentId,teacherType,userId,isPrivate);
+    public String findBusinessManage(Integer page,Integer pageSize , @RequestParam(required = false) String name){
+        return adminUserService.findBusinessManage(page,pageSize,name);
     }
 
     /**
@@ -280,8 +280,8 @@ public class AdminUserController {
      * @date 18:49
      */
     @PostMapping("findEquipment")
-    public String findEquipment(String equipmentId,Integer page,Integer pageSize,String userName){
-        return adminUserService.findEquipment(equipmentId,page,pageSize,userName);
+    public String findEquipment(String equipmentId,Integer page,Integer pageSize,String id){
+        return adminUserService.findEquipment(equipmentId,page,pageSize,id);
     }
 
     /**

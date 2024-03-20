@@ -24,9 +24,9 @@ import java.util.Map;
  * @date:2019/6/12
  * @ver:1.0
  **/
-@Component
-@Configuration      //1.主要用于标记配置类，兼备Component的效果。
-@EnableScheduling   // 2.开启定时任务
+//@Component
+//@Configuration      //1.主要用于标记配置类，兼备Component的效果。
+//@EnableScheduling   // 2.开启定时任务
 public class DynamicScheduleTask1 implements SchedulingConfigurer {
 
 

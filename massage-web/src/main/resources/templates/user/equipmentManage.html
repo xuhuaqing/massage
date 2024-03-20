@@ -28,16 +28,17 @@
                         <i class="layui-icon">&#xe608;</i> 添加
                     </div>
                     <form class="layui-form layui-col-md12" style="display: flex;align-items: center">
+                        <p><input id="id" name="id" type="hidden">
                         <div class="layui-card-header">搜索设备：</div>
                         <div class="layui-inline">
                             <input class="layui-input" name="equipmentId" id="equipmentId" autocomplete="off"
                                    placeholder="请输入设备号" data-type="reload">
                         </div>
-                        <div class="layui-card-header">搜索商家：</div>
-                        <div class="layui-inline">
-                            <input class="layui-input" name="userName" id="userName" autocomplete="off"
-                                   placeholder="请输入商家名称" data-type="reload">
-                        </div>
+<!--                        <div class="layui-card-header">搜索商家：</div>-->
+<!--                        <div class="layui-inline">-->
+<!--                            <input class="layui-input" name="userName" id="userName" autocomplete="off"-->
+<!--                                   placeholder="请输入商家名称" data-type="reload">-->
+<!--                        </div>-->
                     </form>
                     <table class="layui-hide" id="test-table-autowidth" lay-filter="test-table-autowidth"></table>
                     <script type="text/html" id="barDemo">
@@ -68,27 +69,27 @@
         var data1;
     });
 
-    function showElement(page, pageSize,equipmentId,userName) {
+    function showElement(page, pageSize,equipmentId,id) {
         var table = layui.table,
             laypage = layui.laypage;
             equipmentId = layui.$("#equipmentId").val();
-            userName = layui.$("#userName").val();
+        id = layui.$("#id").val();
 
         table.render({
             elem: '#test-table-autowidth',
-            url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/findEquipment?page=' + page + '&pageSize=' + pageSize + '&equipmentId=' + equipmentId + '&userName='+userName,
+            url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/findEquipment?page=' + page + '&pageSize=' + pageSize + '&equipmentId=' + equipmentId + '&id='+id,
             cellMinWidth: 80,
             method: "POST",
             page: false,
             cols: [
                 [
-                    {field: 'number', title: '序号', align: 'center'},
+                    // {field: 'number', title: '序号', align: 'center'},
                     {field: 'equipmentId', title: '设备ID', align: 'center'},
-                    {field: 'userName', title: '商户名称', align: 'center'},
-                    {field: 'startTime', title: '开始时间', align: 'center'},
-                    {field: 'experienceTime', title: '每天体验时长', align: 'center'},
+                    // {field: 'userName', title: '商户名称', align: 'center'},
+                    // {field: 'startTime', title: '开始时间', align: 'center'},
+                    // {field: 'experienceTime', title: '每天体验时长', align: 'center'},
                     {field: 'customTime', title: '设备自定义时长', align: 'center'},
-                    {
+                    /*{
                         field: 'status', title: '状态', align: 'center',templet:function (d) {
                             if(d.status == 0){
                                 return "<font style='color: #0088CC'>正常</font>";
@@ -97,8 +98,8 @@
                                 return "<font style='color: #cc0000'>关闭</font>";
                             }
                         }
-                    },
-                    {
+                    },*/
+                    /*{
                         field: 'addEquipment', title: '老师是否添加了设备', align: 'center',templet:function (d) {
                             if(d.addEquipment == 0){
                                 return "<font style='color: #0088CC'>添加完成</font>";
@@ -107,10 +108,10 @@
                                 return "<font style='color: #cc0000'>没有添加</font>";
                             }
                         }
-                    },
+                    },*/
                     /*{field: 'teacherName', title: '老师姓名', align: 'center'},*/
                     {field: 'address', title: '地址', align: 'center', width: 200},
-                    {fixed: 'right', title: '操作', toolbar: '#barDemo', align: 'center', width: 200}
+                    {fixed: 'right', title: '操作', toolbar: '#barDemo', align: 'center', width: 300}
                 ]
             ],
             done: function (res, curr, count) {
@@ -185,6 +186,7 @@
                         body.contents().find("#startTime").val(startTime);
                         body.contents().find("#experienceTime").val(experienceTime);
                         body.contents().find("#customTime").val(customTime);
+                        body.contents().find("#merchantId").val(id);
                     }
                 });
             }else if (obj.event === 'see') {
@@ -218,7 +220,11 @@
                 area: ['100%', '100%'],
                 shadeClose: false, //点击遮罩关闭
                 shade: 0,
-                content: 'equipmentAdd'
+                content: 'equipmentAdd',
+                success: function (layero, index) {
+                    var body = layer.getChildFrame('body', index);
+                    body.contents().find("#merchantId").val(id);
+                }
             });
         });
 
@@ -240,8 +246,9 @@
         });
         var active = {
             reload: function () {
-                var equipmentId = layui.$("#equipmentId").val();
                 var userName = layui.$("#userName").val();
+                var equipmentId = layui.$("#equipmentId").val();
+                var id = layui.$("#id").val();
                 //执行重载
                 layui.table.reload('test-table-autowidth', {
                     url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/findEquipment',
@@ -250,6 +257,7 @@
                         equipmentId: equipmentId,
                         userName: userName,
                         page: 1,
+                        id: id,
                         pageSize: 10
                     }
                 });

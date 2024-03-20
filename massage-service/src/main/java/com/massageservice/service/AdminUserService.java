@@ -15,7 +15,7 @@ public interface AdminUserService {
 
     String changePassword(String oldPassword, String password, String rePassword);
 
-    String findBusinessManage(Integer page, Integer pageSize, Integer type, String agentId, String teacherType, String userId, String isPrivate);
+    String findBusinessManage(Integer page, Integer pageSize, String name);
 
     String deleteBusiness(String userId);
 

@@ -10,29 +10,18 @@ import lombok.Data;
 @Data
 public class BusinessDTO {
 
-    private String userId;
+    private String id;
 
-    private String userName;
+    private String name;
+
+    private String picName;
+
+    private String picPhone;
 
     private String address;
 
-    private String password;
-
-    private String phone;
-
-    private String type;
-
     private String createTime;
 
-    private String achievement;
+    private String exTime;
 
-    private Integer teacherType = 0;
-
-    private String id;
-
-    private String provincialId;
-
-    private Integer isPrivate = 0;
-
-    private Integer timeTotal;
 }

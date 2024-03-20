@@ -2,6 +2,7 @@ package com.massageweb.conf;
 
 import com.massagecommon.util.GenerateRandomCode;
 import com.massagecommon.util.RedisUtil;
+import com.massagedao.mapper.AdminUserMapper;
 import com.massagedao.mapper.CronMapper;
 import com.massagedao.mapper.DemoDao;
 import net.sf.json.JSONObject;
@@ -36,6 +37,8 @@ public class DynamicScheduleTask implements SchedulingConfigurer {
 
     @Autowired
     private RedisUtil redisUtil;
+    @Autowired
+    private AdminUserMapper adminUserMapper;
 
 
     private long time =   30 * 60 * 1000;
@@ -67,10 +70,11 @@ public class DynamicScheduleTask implements SchedulingConfigurer {
         taskRegistrar.addTriggerTask(
                 //1.添加任务内容(Runnable)
                 () ->{
-                    String s = GenerateRandomCode.generNumCode(7);
-                    demoDao.updateTime(s);
-                    redisUtil.remove(2+"*");
-                    redisUtil.remove(1+"*");
+                   //add code
+                    List<String> ltTIme = adminUserMapper.findLtTIme();
+                    for (String s : ltTIme) {
+                        adminUserMapper.upEquipment(s,"0");
+                    }
                 },
                 //2.设置执行周期(Trigger)
                 triggerContext -> {

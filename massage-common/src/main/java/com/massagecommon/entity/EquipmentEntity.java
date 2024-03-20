@@ -30,6 +30,7 @@ public class EquipmentEntity {
         private Integer addEquipment;
         private Integer id;
         private String sevenSwitch;
+        private String merchantId;
     }
 
 }

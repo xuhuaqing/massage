@@ -180,17 +180,17 @@ public class UserController {
                     return ResponseUtil.errorMsgToClient("您未授权！无法登陆！");
                 }
             }
-            if (userEntity1.getTeacherType() == 1) {
-                String provincialId = userEntity1.getProvincialId();
-                Page<BusinessDTO> businessManage =
-                        adminUserMapper.findBusinessManage(1, provincialId, null, null, "0");
-                List<String> collect = businessManage.getResult().stream().map(
-                        BusinessDTO::getUserId
-                ).collect(Collectors.toList());
-                if (!collect.contains(userEntity.getBusinessId())) {
-                    return ResponseUtil.errorMsgToClient(MSG_001008, "请选择本省份的店铺！");
-                }
-            }
+//            if (userEntity1.getTeacherType() == 1) {
+//                String provincialId = userEntity1.getProvincialId();
+//                Page<BusinessDTO> businessManage =
+//                        adminUserMapper.findBusinessManage(1, provincialId, null);
+//                List<String> collect = businessManage.getResult().stream().map(
+//                        BusinessDTO::getUserId
+//                ).collect(Collectors.toList());
+//                if (!collect.contains(userEntity.getBusinessId())) {
+//                    return ResponseUtil.errorMsgToClient(MSG_001008, "请选择本省份的店铺！");
+//                }
+//            }
             userEntity1.setBusinessId(userEntity.getBusinessId());
             userEntity1.setEquipmentId(userEntity.getEquipmentId());
             userEntity1.setType(userEntity.getType());

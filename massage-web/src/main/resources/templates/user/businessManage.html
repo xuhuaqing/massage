@@ -20,23 +20,27 @@
                     <i class="layui-icon">&#xe608;</i> 添加
                 </div>
                 <div class="layui-card-body">
-                    <div class="demoTable">
+                    <div class="layui-card-header">搜索商家：</div>
+                    <div class="layui-inline">
+                        <input class="layui-input" name="userName" id="userName" autocomplete="off"
+                               placeholder="请输入商家名称" data-type="reload">
+                    </div>
+                    <!--<div class="demoTable">
                         <button type="button" lay-submit="" class="layui-btn layui-btn-warm" id="exportExcel" name="exportExcel">
                             <i class="layui-icon"></i>消耗业绩统计</button>
                         <button type="button" lay-submit="" class="layui-btn layui-btn-warm" id="exportExcel1" name="exportExcel">
                             <i class="layui-icon"></i>销售业绩统计</button>
                     </div>
                     <form class="layui-form layui-col-md12" style="display: flex;align-items: center">
-                        <label class="layui-form-label"> 起始 -- 结束 </label>
+                        <label class="layui-form-label"> 起始 &#45;&#45; 结束 </label>
                         <input type="text" class="layui-input" name="date" id="date" placeholder=" ~ "
                                style="width: 300px">
                         <p><input id="id" name="id" type="hidden" >
-                    </form>
+                    </form>-->
                     <table class="layui-hide" id="test-table-autowidth" lay-filter="test-table-autowidth"></table>
                     <script type="text/html" id="barDemo">
-                        <a class="layui-btn layui-btn-mini" lay-event="private">允许登陆麦澜德</a>
+                        <a class="layui-btn layui-btn-mini" lay-event="eqList">设备列表</a>
                         <a class="layui-btn layui-btn-mini" lay-event="edit">编辑</a>
-                        <a class="layui-btn layui-btn-mini" lay-event="order">订单</a>
                         <a class="layui-btn layui-btn-mini" lay-event="settle">当月结清</a>
                         <a class="layui-btn layui-btn-danger layui-btn-mini" lay-event="del">删除</a>
                     </script>
@@ -235,36 +239,29 @@
         showElement(1, 10);
     });
 
-    function showElement(page, pageSize) {
+    function showElement(page, pageSize,userName) {
         var table = layui.table,
             laydate = layui.laydate,
             laypage = layui.laypage;
         var adminId = layui.data(layui.setter.tableName)['adminId'];
         var id = layui.$("#id").val();
+       var userName = layui.$("#userName").val();
         table.render({
             elem: '#test-table-autowidth',
-            url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/findBusinessManage?page=' + page + '&pageSize=' + pageSize + '&type=1&agentId='+id,
+            url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/findBusinessManage?page=' + page + '&pageSize=' + pageSize +'&userName='+userName,
             cellMinWidth: 80,
             method: "POST",
             page: false,
             cols: [
                 [
-                    {type: 'checkbox',LAY_CHECKED: false, fixed: 'test'},
-                    {field: 'userId', title: '商户ID', align: 'center'},
-                    {field: 'userName', title: '商户名称', align: 'center'},
-                    {field: 'address', title: '商户地址', align: 'center'},
-                    {field: 'phone', title: '商户手机号', align: 'center'},
-                    {field: 'password', title: '商户身份码', align: 'center'},
+                    {field: 'id', title: '商户ID', align: 'center'},
+                    {field: 'name', title: '商户名称', align: 'center'},
+                    {field: 'picName', title: '商户地址', align: 'center'},
+                    {field: 'picPhone', title: '商户手机号', align: 'center'},
+                    {field: 'address', title: '商户身份码', align: 'center'},
                     {field: 'createTime', title: '创建时间', align: 'center'},
-                    {field: 'achievement', title: '业绩结算', align: 'center',templet:function (d) {
-                            if(d.achievement == 0){
-                                return "<font style='color: #0088CC'>未结清</font>";
-                            }
-                            if(d.achievement == 1){
-                                return "<font style='color: #cc0000'>已结清</font>";
-                            }
-                        }},
-                    {fixed: 'right', title: '操作', toolbar: '#barDemo', align: 'center', width: 350}
+                    {field: 'exTime', title: '到期时间', align: 'center'},
+                    {fixed: 'right', title: '操作', toolbar: '#barDemo', align: 'center', width: 500}
                 ]
             ],
             done: function (res, curr, count) {
@@ -315,16 +312,17 @@
         });
         layui.table.on('tool(test-table-autowidth)', function (obj) {
             var data = obj.data;
-            var userId = data.userId;
-            var userName = data.userName;
+            var id = data.id;
+            var name = data.name;
+            var picName = data.picName;
+            var picPhone = data.picPhone;
             var address = data.address;
-            var phone = data.phone;
-            var password = data.password;
+            var exTime = data.exTime;
             if (obj.event === 'del') {
                 layer.confirm('真的删除吗', function (index) {
                     layui.$.ajax({
                         type: 'POST',
-                        url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/deleteBusiness?userId=' + userId,
+                        url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/deleteBusiness?userId=' + id,
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded'
                         },
@@ -346,11 +344,12 @@
                     content: 'businessUpdate',
                     success: function (layero, index) {
                         var body = layer.getChildFrame('body', index);
-                        body.contents().find("#userId").val(userId);
-                        body.contents().find("#userName").val(userName);
+                        body.contents().find("#name").val(name);
+                        body.contents().find("#id").val(id);
+                        body.contents().find("#picName").val(picName);
+                        body.contents().find("#picPhone").val(picPhone);
                         body.contents().find("#address").val(address);
-                        body.contents().find("#phone").val(phone);
-                        body.contents().find("#password").val(password);
+                        body.contents().find("#exTime").val(exTime);
                     }
                 });
             }else if (obj.event === 'order') {
@@ -368,10 +367,10 @@
                     }
                 });
             }else if (obj.event === 'settle'){
-                layer.confirm('是否确定结清？', function (index) {
+                layer.confirm('确定，该商户下所有设备时间增加一个月！', function (index) {
                     layui.$.ajax({
                         type: 'POST',
-                        url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/settleBusiness?userId=' + userId,
+                        url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/settleBusiness?userId=' + id,
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded'
                         },
@@ -397,6 +396,20 @@
                     });
                     layui.layer.close(index);
                 });
+            } else if(obj.event === 'eqList'){
+                layer.open({
+                    type: 2,
+                    title: '设备列表',
+                    maxmin: true,
+                    area: ['100%', '100%'],
+                    shadeClose: false, //点击遮罩关闭
+                    shade: 0,
+                    content: 'equipmentManage',
+                    success: function (layero, index) {
+                        var body = layer.getChildFrame('body', index);
+                        body.contents().find("#id").val(id);
+                    }
+                });
             }
         });
         layui.$('#btn-add').on('click', function () {
@@ -415,6 +428,29 @@
                 }
                 });
         });
+
+        layui.$("#userName").bind("input", function (e) {
+            clearTimeout(time);
+            time = setTimeout(function () {
+                var type = layui.$("#userName").data('type');
+                active[type] ? active[type].call(this) : '';
+            }, 1000);
+        });
+        var active = {
+            reload: function () {
+                var userName = layui.$("#userName").val();
+                //执行重载
+                layui.table.reload('test-table-autowidth', {
+                    url: layui.data(layui.setter.tableName)['admin_host'] + '/admin/user/findBusinessManage',
+                    method: 'POST'
+                    , where: { //类似于 data
+                        userName: userName,
+                        page: 1,
+                        pageSize: 10
+                    }
+                });
+            }
+        };
     }
 
     function show_img(t) {
@@ -437,6 +473,8 @@
         var s2 = day2.getFullYear()+"-" + (day2.getMonth()+1) + "-" + day2.getDate();
         return s2;
     }
+
+
 
 </script>
 </body>

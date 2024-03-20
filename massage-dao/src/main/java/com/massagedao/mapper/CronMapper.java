@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Select;
  * @Version: 1.0.0
  **/
 public interface CronMapper {
-    @Select("select cron from cron where cron_id= 1")
+    @Select("select cron from cron where id= 1")
     String getCron();
 
-    @Select("select cron from cron where cron_id= 2 ")
+    @Select("select cron from cron where id= 2 ")
     String getCron2();
 }

@@ -14,6 +14,7 @@ import com.massagedao.mapper.ExternalMapper;
 import com.massagedao.mapper.UserMapper;
 import com.massageservice.service.AdminUserService;
 import com.massageservice.service.UserService;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,10 +27,13 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.massagecommon.constant.Constants.*;
 import static com.massagecommon.constant.MsgConstant.SUCCESS_MSG;
+import static com.massagecommon.util.GenerateRandomCode.generNumCode;
 
 /**
  * @author:WuShuang
@@ -83,9 +87,9 @@ public class AdminUserServiceImpl implements AdminUserService
     }
 
     @Override
-    public String findBusinessManage(Integer page, Integer pageSize, Integer type, String agentId, String teacherType, String userId, String isPrivate) {
+    public String findBusinessManage(Integer page, Integer pageSize,String name) {
         PageHelper.startPage(page,pageSize);
-        Page<BusinessDTO> mapUserEntities =  adminUserMapper.findBusinessManage(type,agentId,teacherType,userId,isPrivate);
+        Page<BusinessDTO> mapUserEntities =  adminUserMapper.findBusinessManage(name);
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG, mapUserEntities, new HashMap<String,Object>(1) {
             {
                 put("count", mapUserEntities.getTotal());
@@ -96,6 +100,7 @@ public class AdminUserServiceImpl implements AdminUserService
     @Override
     public String deleteBusiness(String userId) {
         adminUserMapper.deleteBusiness(userId);
+        adminUserMapper.deleteEq(userId);
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
     }
 
@@ -143,20 +148,44 @@ public class AdminUserServiceImpl implements AdminUserService
     }
 
     @Override
-    public String findEquipment(String equipmentId, Integer page, Integer pageSize, String userName) {
-        PageHelper.startPage(page,pageSize);
-        Page<EquipmentEntity.EquipmentDTO> mapUserEntities =  adminUserMapper.findEquipment(equipmentId,userName);
-        List<EquipmentEntity.EquipmentDTO> collect = mapUserEntities.getResult().stream().map(
-                equipmentDTO -> {
-                    equipmentDTO.setAddress(getAddress(equipmentDTO.getEquipmentId()));
+    public String findEquipment(String equipmentId, Integer page, Integer pageSize, String merchantId) {
+        Map<String, String> xiaoshudian_ = redisUtil.entries("xiaoshudian_");
+        if(MapUtils.isEmpty(xiaoshudian_)){
+            return ResponseUtil.successToClient();
+        }
+      /*  List<EquipmentEntity.EquipmentDTO> collect1 = xiaoshudian_.values().stream().map(
+                item -> {
+                    EquipmentEntity.EquipmentDTO equipmentDTO = new EquipmentEntity.EquipmentDTO();
+
+                    String id = getString1(item, "ID=");
+                    equipmentDTO.setEquipmentId(id);
+
+                    //当前设备使用时间
+                    String vta = getString1(item, "VTA=");
+                    equipmentDTO.setCustomTime(vta);
+                    equipmentDTO.setAddress(getAddress(id));
                     return equipmentDTO;
                 }
-        ).collect(Collectors.toList());
-        return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG, collect, new HashMap<String,Object>(1) {
+        ).collect(Collectors.toList());*/
+
+        Page<EquipmentEntity.EquipmentDTO> equipment = adminUserMapper.findEquipment(equipmentId, merchantId);
+
+        return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG, equipment, new HashMap<String,Object>(1) {
             {
-                put("count", mapUserEntities.getTotal());
+                put("count", equipment.size());
             }
         });
+    }
+
+    private String getString1(String string,String reg){
+        String regex ="(?<=(" + reg + ")).*?(?=(,))";
+        String result = "";
+        Pattern p = Pattern.compile(regex);//将给定的正则表达式编译到模式中。
+        Matcher m = p.matcher(string);//创建匹配给定输入与此模式的匹配器。
+        while (m.find()) {
+            result = m.group();
+        }
+        return result;
     }
 
     private String getAddress(String id){
@@ -255,33 +284,39 @@ public class AdminUserServiceImpl implements AdminUserService
 
     @Override
     public String upEquipment(String equipmentId, String status) {
-        adminUserMapper.upEquipment(equipmentId,status);
+        //启用
+        String xiaoshudian_ = (String) redisUtil.get(equipmentId);
+        String qsn = getString1(xiaoshudian_, "QSN=");
+        String durationTime = null;
+        if(StringUtils.equals(status,"1")){
+            durationTime = "500";
+            String value1 = "{ID="+equipmentId+",QSN="+qsn+",VTA=500,VTB=4000000,VTC=0}";
+            redisUtil.set(equipmentId,value1);
+        }else {
+            durationTime = "0";
+            String value1 = "{ID="+equipmentId+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
+            redisUtil.set(equipmentId,value1);
+        }
+        adminUserMapper.upEquipment(equipmentId,durationTime);
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
     }
 
     @Override
     public String addEquipment(EquipmentEntity.EquipmentDTO equipmentDTO) {
-        if(StringUtils.isNotBlank(equipmentDTO.getSevenSwitch()) && BooleanUtils.toBoolean(equipmentDTO.getSevenSwitch())){
-            UserEntity business = userMapper.getBusiness(equipmentDTO.getUserName());
-            UserEntity userEntity = registerUser(business);
 
+        String value1 = "{ID="+equipmentDTO.getEquipmentId()+",QSN=nnnnnnnnxhq,VTA="+equipmentDTO.getCustomTime()+",VTB="+generNumCode(6)+",VTC=0}";
 
-            String s = GenerateRandomCode.generNumCode(7);
-            OrderEntity build = OrderEntity.builder().id(s).orderName("七天体验订单")
-                    .orderType(1).businessId(equipmentDTO.getUserName())
-                    .userName(userEntity.getUserName()).userPhone(userEntity.getUserPhone())
-                    .projectTime(10080).everyTime(1440).totalTimes(100).equipmentId(equipmentDTO.getEquipmentId())
-                    .remarks("七天体验订单").build();
-            userMapper.submitOrder(build);
-        }
-        Integer i =  adminUserMapper.isEquipment(equipmentDTO.getEquipmentId());
-        if(i == 0){
-            equipmentDTO.setId(Integer.parseInt(GenerateRandomCode.generNumCode(7)));
-            adminUserMapper.addEquipment(equipmentDTO);
-        }
+        redisUtil.set(equipmentDTO.getEquipmentId(),value1);
+
+        redisUtil.hSet("xiaoshudian_",equipmentDTO.getEquipmentId(),value1);
+
+        adminUserMapper.addEquipment(equipmentDTO);
+
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
 
     }
+
+
 
 
     private UserEntity registerUser(UserEntity business){
@@ -300,7 +335,16 @@ public class AdminUserServiceImpl implements AdminUserService
 
     @Override
     public String updEquipment(EquipmentEntity.EquipmentDTO equipmentDTO) {
-        businessMapper.updEquipment(equipmentDTO);
+        String xiaoshudian_ = (String) redisUtil.get(equipmentDTO.getEquipmentId());
+        String qsn = getString1(xiaoshudian_, "QSN=");
+        String vtb = getString1(xiaoshudian_, "VTB=");
+
+        String value1 = "{ID="+equipmentDTO.getEquipmentId()+",QSN="+qsn+",VTA="+equipmentDTO.getCustomTime()+",VTB="+vtb+",VTC=0}";
+
+        redisUtil.set(equipmentDTO.getEquipmentId(),value1);
+        redisUtil.hSet("xiaoshudian_",equipmentDTO.getEquipmentId(),value1);
+
+        adminUserMapper.upEquipment(equipmentDTO.getEquipmentId(),equipmentDTO.getCustomTime());
         return ResponseUtil.toClient(SUCCESS_ADMIN_CODE + "", SUCCESS_MSG);
     }
 

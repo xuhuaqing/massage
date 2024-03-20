@@ -3,6 +3,8 @@ package com.massageweb.controller;
 import com.massagecommon.entity.Demo;
 import com.massagecommon.util.RedisUtil;
 import com.massagecommon.util.ResponseUtil;
+import com.massagedao.mapper.AdminUserMapper;
+import com.massageservice.service.AdminUserService;
 import com.massageservice.service.DemoService;
 import net.sf.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,12 @@ import java.util.Set;
 @RestController
 /*@RequestMapping("/facService/")*/
 public class DemoController {
+
+    @Autowired
+    private AdminUserMapper adminUserMapper;
+
+    @Autowired
+    private AdminUserService adminUserService;
 /*
 
     @RequestMapping("facStatus")
@@ -57,28 +65,10 @@ public class DemoController {
     private RedisUtil redisUtil;
 
     @RequestMapping("xhq")
-    public String test(String id) {
-        Object o = redisUtil.get(id);
-        if (o == null) {
-            List<String> list = redisUtil.lRange("lineUp" + id);
-            if (!list.isEmpty()) {
-                String s1 = list.get(0);
-                System.err.println(s1);
-                redisUtil.deleteList("lineUp" + id,1, s1);
-                JSONObject jsonObject = new JSONObject();
-                jsonObject.put("code", 1000);
-                jsonObject.put("msg", "ok");
-                return jsonObject.toString();
-            }
-            String value1 = "{ID=" + id + ",QSN=" + "1131231" + ",VTA=0,VTB=4000000,VTC=0}";
-            //1。把要返回的 数据进行加密
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("code", 1000);
-            jsonObject.put("msg", value1);
-            return jsonObject.toString();
+    public void test() {
+        List<String> ltTIme = adminUserMapper.findLtTIme();
+        for (String s : ltTIme) {
+            adminUserService.upEquipment(s,"0");
         }
-
-        return ResponseUtil.successToClient();
-
     }
 }

@@ -31,12 +31,14 @@
 <form class="layui-form" action="" id="formDe">
 
     <p><input id="businessId1" name="businessId1" type="hidden">
-    <div class="layui-form-item">
+  <!--  <div class="layui-form-item">
         <label class="layui-form-label">设备所属商家:</label>
         <div class="layui-input-inline">
             <select name="userName" id="cc1" lay-filter="cd1"></select>
         </div>
-    </div>
+    </div>-->
+    <p><input id="merchantId" name="merchantId" type="hidden">
+
 
     <div class="layui-form-item">
         <label class="layui-form-label">设备号:</label>
@@ -44,24 +46,24 @@
             <input type="text" id="equipmentId" name="equipmentId" required lay-verify="required" placeholder="请输入设备号" autocomplete="off"
                    class="layui-input" readonly>
         </div>
-        <label class="layui-form-label">记录开始时间:</label>
+    <!--    <label class="layui-form-label">记录开始时间:</label>
         <div class="layui-input-inline">
             <input type="text" name="startTime" id="startTime" lay-verify="date" placeholder="yyyy-MM-dd" autocomplete="off" class="layui-input">
 
-        </div>
+        </div>-->
     </div>
 
     <div class="layui-form-item">
-        <label class="layui-form-label">设备自定义模式时长:</label>
+        <label class="layui-form-label">设备时长:</label>
         <div class="layui-input-inline">
-            <input type="text" id="customTime" name="customTime" required lay-verify="required" placeholder="设备自定义模式时长" autocomplete="off"
+            <input type="text" id="customTime" name="customTime" required lay-verify="required" placeholder="设备时长" autocomplete="off"
                    class="layui-input" onkeyup="value=value.replace(/[^\d]/g,'') " ng-pattern="/[^a-zA-Z]/">
         </div>
-        <label class="layui-form-label">每天体验时长设置:</label>
+      <!--  <label class="layui-form-label">每天体验时长设置:</label>
         <div class="layui-input-inline">
             <input type="text" id="experienceTime"  name="experienceTime" required lay-verify="required" placeholder="每天体验时长设置" autocomplete="off"
                    class="layui-input" onkeyup="value=value.replace(/[^\d]/g,'') " ng-pattern="/[^a-zA-Z]/">
-        </div>
+        </div>-->
     </div>
 
 

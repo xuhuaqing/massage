@@ -50,7 +50,7 @@ public interface AdminUserMapper {
      * @author WuShunag
      * @date 2:11
      */
-    Page<BusinessDTO> findBusinessManage(@Param("type") Integer type, @Param("agentId") String agentId, @Param("teacherType") String teacherType, @Param("userId") String userId,@Param("isPrivate") String isPrivate);
+    Page<BusinessDTO> findBusinessManage(@Param("name") String name);
 
     /**
      * 删除用户
@@ -140,7 +140,7 @@ public interface AdminUserMapper {
      * @author WuShunag
      * @date 18:52
      */
-    Page<EquipmentEntity.EquipmentDTO> findEquipment(@Param("equipmentId") String equipmentId,@Param("userName") String userName);
+    Page<EquipmentEntity.EquipmentDTO> findEquipment(@Param("equipmentId") String equipmentId,@Param("merchantId") String merchantId);
 
     String selectTeacherName(@Param("teacherId") String teacherId);
 
@@ -156,7 +156,7 @@ public interface AdminUserMapper {
      * @author WuShunag
      * @date 19:52
      */
-    void upEquipment(@Param("equipmentId") String equipmentId, @Param("status") String status);
+    void upEquipment(@Param("equipmentId") String equipmentId, @Param("durationTime") String status);
 
     /**
      * 添加设备
@@ -336,4 +336,10 @@ public interface AdminUserMapper {
     void addClassificationProject(@Param("projectFour") ProjectEntity.ProjectFour projectFour);
 
     void deleteClassification(@Param("projectId") String projectId);
+
+    void deleteEq(@Param("userId")String userId);
+
+    List<String> findLtTIme();
+
+    void updateTimeLtExTime(@Param("id") String id);
 }

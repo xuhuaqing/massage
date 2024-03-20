@@ -17,42 +17,33 @@
         </set>
     </update>
     <select id="findBusinessManage" resultType="com.massagecommon.entity.BusinessDTO">
-        select achievement,user_id,user_name,address,password,DATE_FORMAT(create_time,'%Y-%m-%d') as create_time, phone , time_total from tbl_user
-        where user_type = #{type}
-        <if test="agentId!=null and agentId!=''">
-            and provincial_id = #{agentId}
-        </if>
-        <if test="teacherType!=null and teacherType!=''">
-            and teacher_type = #{teacherType}
-        </if>
-        <if test="userId!=null and userId!=''">
-            and parent_id = #{userId}
-        </if>
-        <if test="isPrivate != null and isPrivate != ''">
-            and is_private = #{isPrivate}
-        </if>
+            select id,`name`,pic_name as picName,pic_phone as picPhone,address,DATE_FORMAT(create_time,'%Y-%m-%d') as createTime, DATE_FORMAT(ex_time,'%Y-%m-%d %H:%i') as exTime  from tbl_merchant
+        <where>
+            <if test="name != null">
+                name like concat('%',#{name} ,'%')
+            </if>
+        </where>
     </select>
     <delete id="deleteBusiness">
-        delete from tbl_user
-        where user_id = #{userId}
+        delete from tbl_merchant
+        where id = #{userId}
     </delete>
     <insert id="businessAdd">
-        insert into tbl_user
-                (user_id,user_name,user_type,address,phone,`password`,teacher_type,provincial_id,parent_id,is_private)
+        insert into tbl_merchant
+                (`name`,pic_name,pic_phone,address,ex_time)
         value
-              (replace(uuid(),'-',''),#{businessDTO.userName} ,#{businessDTO.type} ,#{businessDTO.address} ,#{businessDTO.phone} ,#{businessDTO.password} ,#{businessDTO.teacherType},#{businessDTO.id},#{businessDTO.userId},#{businessDTO.isPrivate})
+              (#{businessDTO.name} ,#{businessDTO.picName} ,#{businessDTO.picPhone} ,#{businessDTO.address} ,#{businessDTO.exTime})
     </insert>
     <update id="updateBusiness">
-        update tbl_user
+        update tbl_merchant
         <set>
-            user_name = #{businessDTO.userName} ,
-            <if test="businessDTO.address != null and businessDTO.address != ''">
-                address = #{businessDTO.address} ,
-            </if>
-            phone = #{businessDTO.phone} ,
-            `password` = #{businessDTO.password}
+            name = #{businessDTO.name},
+            pic_name = #{businessDTO.picName},
+            pic_phone = #{businessDTO.picPhone},
+            address = #{businessDTO.address},
+            ex_time = #{businessDTO.exTime}
         </set>
-        where user_id = #{businessDTO.userId}
+        where id = #{businessDTO.id}
     </update>
     <select id="findOneClassification" resultType="com.massagecommon.entity.ProjectEntity$ProjectFour">
         select project_id, project_name , project_img , rotation_chart , rotation_video,total_times,every_times , price from tbl_project
@@ -84,28 +75,22 @@
         where project_id = #{projectFour.projectId}
     </update>
     <select id="findEquipment" resultMap="findEquipment">
-        select number,equipment_id,tbl_user.user_name,DATE_FORMAT(start_time,'%Y-%m-%d') as start_time,experience_time,custom_time
-                ,status,add_equipment , teacher_id as teacherId
-        from tbl_equipment , tbl_user
-        where tbl_equipment.business_id = tbl_user.user_id
-          <if test="equipmentId != null and equipmentId != ''">
-              and equipment_id like concat('%',#{equipmentId} ,'%')
-          </if>
-        <if test="userName != null and userName != ''">
-              and user_name like concat('%',#{userName} ,'%')
-          </if>
+        select id,duration_time,merchant_id
+        from tbl_eq
+        <where>
+            <if test="equipmentId != null and equipmentId != ''">
+                and id like concat('%',#{equipmentId} ,'%')
+            </if>
+            <if test="merchantId != null and merchantId != ''">
+                and merchant_id = #{merchantId}
+            </if>
+        </where>
+
     </select>
     <resultMap id="findEquipment" type="com.massagecommon.entity.EquipmentEntity$EquipmentDTO">
-        <result column="number" property="number"/>
-        <result column="equipment_id" property="equipmentId"/>
-        <result column="user_name" property="userName"/>
-        <result column="start_time" property="startTime"/>
-        <result column="experience_time" property="experienceTime"/>
-        <result column="custom_time" property="customTime"/>
-        <result column="status" property="status"/>
-        <result column="add_equipment" property="addEquipment"/>
-        <collection property="teacherName" javaType="String" column="{teacherId=teacherId}"
-                    select="selectTeacherName"></collection>
+        <result column="duration_time" property="customTime"/>
+        <result column="id" property="equipmentId"/>
+        <result column="merchant_id" property="merchantId"/>
     </resultMap>
     <select id="selectTeacherName" resultType="java.lang.String">
         select user_name from tbl_user where user_id = #{teacherId}
@@ -115,19 +100,17 @@
         select user_name from tbl_user where phone = #{teacherId} and user_type = 2 limit 1
     </select>
     <update id="upEquipment">
-        update tbl_equipment
+        update tbl_eq
         <set>
-            status = #{status}
+            duration_time = #{durationTime}
         </set>
-        where equipment_id = #{equipmentId}
+        where id = #{equipmentId}
     </update>
     <insert id="addEquipment">
-        insert into tbl_equipment
-                (equipment_id,business_id,start_time,experience_time,custom_time,time_id,surplus_time)
+        insert into tbl_eq
+                (id,duration_time,merchant_id)
         value
-              (#{equipmentDTO.equipmentId} ,#{equipmentDTO.userName}
-                      ,#{equipmentDTO.startTime} ,#{equipmentDTO.experienceTime}
-                      ,#{equipmentDTO.customTime} ,#{equipmentDTO.id} ,#{equipmentDTO.experienceTime}+#{equipmentDTO.customTime});
+              (#{equipmentDTO.equipmentId} ,#{equipmentDTO.customTime},#{equipmentDTO.merchantId});
     </insert>
     <insert id="addClassificationProject">
         insert into tbl_project
@@ -199,11 +182,11 @@
         select count(1) from tbl_equipment where equipment_id = #{equipmentId}
     </select>
     <update id="settleBusiness">
-        update tbl_user
+        update tbl_merchant
         <set>
-            achievement = 1
+            ex_time = DATE_ADD(ex_time,INTERVAL 1 month)
         </set>
-        where user_id = #{userId}
+        where id = #{userId}
     </update>
 
     <select id="exportExcelByTeacherManage" resultMap="exportExcelByTeacherManage">
@@ -308,6 +291,16 @@
         </set>
         where user_id = #{userId}
     </update>
+    <select id="findLtTIme" resultType="String">
+        select tbl_eq.id from tbl_merchant , tbl_eq where tbl_eq.merchant_id = tbl_merchant.id and ex_time &lt; now()
+    </select>
+    <update id="updateTimeLtExTime">
+        update tbl_eq
+        <set>
+            duration_time = 0
+        </set>
+        where merchant_id = #{id}
+    </update>
 
     <delete id="deleteOrder">
         delete from tbl_order
@@ -315,6 +308,10 @@
     </delete>
     <delete id="deleteClassification">
         delete from tbl_project where project_id = #{projectId}
+    </delete>
+    <delete id="deleteEq">
+        delete from tbl_eq
+        where merchant_id = #{userId}
     </delete>
 
     <select id="exportExcelByBusinessManageAchievement" resultMap="exportExcelByTeacherManage">

@@ -1,7 +1,7 @@
 #生产
 spring:
   datasource:
-    url: jdbc:mysql://39.100.237.171:3306/massage?useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=GMT%2B8
+    url: jdbc:mysql://39.100.237.171:3306/xiaoshudian?useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=GMT%2B8
     username: root
     password: 1qaz!QAZ2wsx@WSX
   servlet:
@@ -15,7 +15,7 @@ spring:
     password: meili2020.
     timeout: 5000ms
     port: 6379
-    database: 8
+    database: 10
 zfb-program:
   url: http://massage.1mmkj.com/img/
   image-upload-url: /webapp/integral/massage/img
@@ -38,7 +38,7 @@ zfb-program:
       sort-page-init: shouwang_sort_page_init
       community-post-page-init: shouwang_community_post_page_init
 server:
-  port: 8082
+  port: 8083
 massage:
-  TcpService: 3456
+  TcpService: 3454
   SERVICE_IP: 172.26.122.32

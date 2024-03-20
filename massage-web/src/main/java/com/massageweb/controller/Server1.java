@@ -26,6 +26,7 @@ public class Server1 {
     final String MVGN_BUTY = "mvgnButy";
 
 
+
     //存放连接过来的客户端以便后续的操作
     public static  List<Client> clients = new ArrayList<Client>();
 
@@ -34,7 +35,7 @@ public class Server1 {
             //封装服务端地址
             InetAddress serverAddress = InetAddress.getByName(serverIP);
             //建立服务端
-            try(ServerSocket service = new ServerSocket(serverPort, 20, serverAddress)){
+            try(ServerSocket service = new ServerSocket(serverPort, 50, serverAddress)){
                 while (true) {
                     String s = "";
                     //接受一个连接，该方法会阻塞程序，直到一个链接到来
