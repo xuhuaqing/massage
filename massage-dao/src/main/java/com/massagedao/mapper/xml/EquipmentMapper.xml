@@ -69,4 +69,7 @@
     <select id="selectParentId" resultType="java.lang.String">
         select  parent_id  from tbl_order where number_id =  #{numberId}
     </select>
+    <select id="findControl" resultType="java.lang.String">
+        select control from tbl_equipment    where equipment_id = #{equipmentId}
+    </select>
 </mapper>

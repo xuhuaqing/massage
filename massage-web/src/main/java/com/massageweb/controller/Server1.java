@@ -2,6 +2,7 @@ package com.massageweb.controller;
 
 import com.massagecommon.util.RedisUtil;
 import net.sf.json.JSONObject;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -172,6 +173,10 @@ public class Server1 {
             String qtm = getString1(decrypt1, "QTM=");
             System.err.println("qtm="+qtm);
 
+
+            String EXTPHASE = getString1(decrypt1, "EXTPHASE=");
+            System.err.println("EXTPHASE="+EXTPHASE);
+
             //获取iip getHostAddress
             redisUtil.set("ip"+id,s.getInetAddress().getHostName());
             if(!qcd.equals("4000000")) {
@@ -193,7 +198,12 @@ public class Server1 {
                     jsonObject.put("msg",encrypt);
                     return jsonObject.toString();
                 }
-                String value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
+                String value1 = null;
+                if(StringUtils.isNotBlank(EXTPHASE)){
+                     value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0,EXTPHASE="+EXTPHASE+"}";
+                }else {
+                    value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
+                }
                 //1。把要返回的 数据进行加密
                 String encrypt = Encrypt(value1, "mvgnButy" + qsn.substring(qsn.length() - 8));
                 System.err.println("加密数据："+encrypt);
@@ -212,8 +222,12 @@ public class Server1 {
                 System.err.println("我获取了时间="+"当前设备使用时间="+qtm1+"我自己存储的时间="+integer);
                 if(integer>0 && qtm1 >= integer && integer1.equals(qcd1) ){
                     redisUtil.remove(id);
-                    String value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
-                    //1。把要返回的 数据进行加密
+                    String value1 = null;
+                    if(StringUtils.isNotBlank(EXTPHASE)){
+                        value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0,EXTPHASE="+EXTPHASE+"}";
+                    }else {
+                        value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
+                    }                    //1。把要返回的 数据进行加密
                     String encrypt = Encrypt(value1, "mvgnButy" + qsn.substring(qsn.length() - 8));
                     System.err.println("加密数据："+encrypt);
                     JSONObject jsonObject = new JSONObject();

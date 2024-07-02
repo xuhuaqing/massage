@@ -20,6 +20,9 @@
             business_id = #{equipmentDTO.userName} ,
             experience_time = #{equipmentDTO.experienceTime},
             custom_time = #{equipmentDTO.customTime},
+            <if test="equipmentDTO.control != null">
+                control = #{equipmentDTO.control},
+            </if>
             surplus_time = #{equipmentDTO.experienceTime}+#{equipmentDTO.customTime}
         </set>
         where equipment_id = #{equipmentDTO.equipmentId}

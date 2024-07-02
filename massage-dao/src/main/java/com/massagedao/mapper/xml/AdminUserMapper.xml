@@ -85,7 +85,7 @@
     </update>
     <select id="findEquipment" resultMap="findEquipment">
         select number,equipment_id,tbl_user.user_name,DATE_FORMAT(start_time,'%Y-%m-%d') as start_time,experience_time,custom_time
-                ,status,add_equipment , teacher_id as teacherId
+                ,status,add_equipment , teacher_id as teacherId , tbl_equipment.control
         from tbl_equipment , tbl_user
         where tbl_equipment.business_id = tbl_user.user_id
           <if test="equipmentId != null and equipmentId != ''">
@@ -103,6 +103,7 @@
         <result column="experience_time" property="experienceTime"/>
         <result column="custom_time" property="customTime"/>
         <result column="status" property="status"/>
+        <result column="control" property="control"/>
         <result column="add_equipment" property="addEquipment"/>
         <collection property="teacherName" javaType="String" column="{teacherId=teacherId}"
                     select="selectTeacherName"></collection>
@@ -123,11 +124,12 @@
     </update>
     <insert id="addEquipment">
         insert into tbl_equipment
-                (equipment_id,business_id,start_time,experience_time,custom_time,time_id,surplus_time)
+                (equipment_id,business_id,start_time,experience_time,custom_time,time_id,surplus_time,control)
         value
               (#{equipmentDTO.equipmentId} ,#{equipmentDTO.userName}
                       ,#{equipmentDTO.startTime} ,#{equipmentDTO.experienceTime}
-                      ,#{equipmentDTO.customTime} ,#{equipmentDTO.id} ,#{equipmentDTO.experienceTime}+#{equipmentDTO.customTime});
+                      ,#{equipmentDTO.customTime} ,#{equipmentDTO.id} ,#{equipmentDTO.experienceTime}+#{equipmentDTO.customTime}
+        ,#{equipmentDTO.control});
     </insert>
     <insert id="addClassificationProject">
         insert into tbl_project

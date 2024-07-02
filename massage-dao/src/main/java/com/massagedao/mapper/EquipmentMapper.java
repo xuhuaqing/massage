@@ -40,6 +40,9 @@ public interface EquipmentMapper {
      */
     Integer isAddEquipment(@Param("equipmentId") String equipmentId);
 
+
+    String findControl(@Param("equipmentId") String equipmentId);
+
     /**
      * 添加设备
      *

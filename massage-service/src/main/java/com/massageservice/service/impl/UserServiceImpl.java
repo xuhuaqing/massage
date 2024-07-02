@@ -258,9 +258,13 @@ public class UserServiceImpl implements UserService {
         if (Objects.isNull(orderTime.getStartTime())) {
             userMapper.updateCreateTime(numberId);
         }
-
-
-        String value = "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + everyTime + ",VTB=" + orderId + ",VTC=0}";
+        String control = equipmentMapper.findControl(equipmentId);
+        String value = null;
+        if(StringUtils.isNotBlank(control)){
+            value =  "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + everyTime + ",VTB=" + orderId + ",VTC=0,EXTPHASE="+control+"}";
+        }else {
+            value =  "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + everyTime + ",VTB=" + orderId + ",VTC=0}";
+        }
         Object o = redisUtil.get(equipmentId);
         if (o == null) {
             boolean set = redisUtil.set(equipmentId, value);
@@ -360,7 +364,15 @@ public class UserServiceImpl implements UserService {
         }
 
         EquipmentEntity.EquipmentDTO equipmentDTO = userMapper.businessSendOrder(equipmentId);
-        String value = "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + equipmentDTO.getStartTime() + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0}";
+
+        String control = equipmentMapper.findControl(equipmentId);
+        String value = null;
+        if(StringUtils.isNotBlank(control)){
+            value =  "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + equipmentDTO.getStartTime() + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0,EXTPHASE="+control+"}";
+        }else {
+            value =  "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + equipmentDTO.getStartTime() + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0}";
+        }
+
         redisUtil.set(equipmentId, value);
         return ResponseUtil.successToClient();
 
@@ -384,7 +396,19 @@ public class UserServiceImpl implements UserService {
 
         EquipmentEntity.EquipmentDTO equipmentDTO = userMapper.businessSendOrder(equipmentId);
         Integer o = type.equals("0") ? 200 : 0;
-        String value = "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + o + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0}";
+
+
+        String control = equipmentMapper.findControl(equipmentId);
+        String value = null;
+        if(StringUtils.isNotBlank(control)){
+            value =  "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + o + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0,EXTPHASE="+control+"}";
+        }else {
+            value =  "{ID=" + equipmentId + ",QSN=nnnnnnnnxhq,VTA=" + o + ",VTB=" + equipmentDTO.getNumber() + ",VTC=0}";
+        }
+
+
+
+
         redisUtil.set(equipmentId, value);
 
         //老师到店
