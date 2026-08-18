@@ -2,9 +2,9 @@
 spring:
   datasource:
     #    url: jdbc:mysql://47.104.98.61:3306/massage?useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=GMT%2B8
-    url: jdbc:mysql://47.104.98.61:3306/member?useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=GMT%2B8
+    url: jdbc:mysql://39.100.237.171:3306/member?useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=GMT%2B8
     username: root
-    password: root
+    password: 1qaz!QAZ2wsx@WSX
   servlet:
     multipart:
       # 上传一个文件最大值,默认1Mb
@@ -13,12 +13,12 @@ spring:
       max-request-size: 100MB
   redis:
     host: 39.100.237.171
-    password: 1qaz@WSX
+    password: meili2020.
     timeout: 5000ms
     port: 6379
     database: 9
 zfb-program:
-  url: http://member.1mmkj.com/massage/img/massageImg/
+  url: http://member.1mmkj.com/img/
   image-upload-url: /webapp/integral/massage/img
   image-upload-path:
     prefix: /upload/clothingstore

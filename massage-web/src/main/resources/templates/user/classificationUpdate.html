@@ -38,7 +38,7 @@
     <div class="layui-form-item">
         <label class="layui-form-label">总次数</label>
         <div class="layui-input-inline">
-            <input type="text" name="totalTimes"
+            <input type="text" name="totalTimes" lay-verify="required"
                    id="totalTimes" placeholder="请输入"
                    autocomplete="off"
                    class="layui-input">
@@ -47,14 +47,14 @@
     <div class="layui-form-item">
         <label class="layui-form-label">项目价格</label>
         <div class="layui-input-inline">
-            <input type="text" name="price"  id="price"
+            <input type="text" name="price" lay-verify="required" id="price"
                    placeholder="请输入"
                    autocomplete="off"
                    class="layui-input" onkeyup="value=value.replace(/[^\d]/g,'') " ng-pattern="/[^a-zA-Z]/">
         </div>
         <label class="layui-form-label">每次时长</label>
         <div class="layui-input-inline">
-            <input type="text" name="everyTimes"  id="everyTimes"
+            <input type="text" name="everyTimes" lay-verify="required" id="everyTimes"
                    placeholder="请输入"
                    autocomplete="off"
                    class="layui-input">
