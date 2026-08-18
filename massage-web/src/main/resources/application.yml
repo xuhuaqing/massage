@@ -33,13 +33,11 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
     cache-enabled: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
 logging:
   level:
+    root: info
     org:
-      mybatis: debug
-    com:
-      apche:
-        ibatis: debug
+      mybatis: warn
     java:
-      sql: debug
+      sql: warn

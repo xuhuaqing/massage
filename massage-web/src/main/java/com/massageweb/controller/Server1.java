@@ -6,6 +6,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
@@ -14,8 +16,14 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.UnknownHostException;
 import java.security.Security;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.RejectedExecutionHandler;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,69 +35,74 @@ public class Server1 {
     final String MVGN_BUTY = "mvgnButy";
 
 
-    //存放连接过来的客户端以便后续的操作
-    public static  List<Client> clients = new ArrayList<Client>();
+    private static final int MAX_MSG_LEN = 64 * 1024;
+    private static final int MAX_CLIENTS = 512;
+
+    public static final List<Client> clients = new CopyOnWriteArrayList<Client>();
 
     private static volatile boolean started = false;
+
+    static {
+        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+            Security.addProvider(new BouncyCastleProvider());
+        }
+    }
+
+    private final ThreadPoolExecutor clientPool = new ThreadPoolExecutor(
+            32,
+            MAX_CLIENTS,
+            60L,
+            TimeUnit.SECONDS,
+            new SynchronousQueue<Runnable>(),
+            new ThreadFactory() {
+                private final AtomicInteger seq = new AtomicInteger(1);
+                @Override
+                public Thread newThread(Runnable r) {
+                    Thread t = new Thread(r, "tcp-client-" + seq.getAndIncrement());
+                    t.setDaemon(true);
+                    return t;
+                }
+            },
+            new RejectedExecutionHandler() {
+                @Override
+                public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
+                    if (r instanceof Client) {
+                        Client client = (Client) r;
+                        clients.remove(client);
+                        client.closeQuietly();
+                    }
+                }
+            }
+    );
 
     public void startService(String serverIP, int serverPort){
         if (started) {
             return;
         }
         started = true;
+        clientPool.allowCoreThreadTimeOut(true);
         try {
-            //封装服务端地址
             InetAddress serverAddress = InetAddress.getByName(serverIP);
-            //建立服务端
-            try(ServerSocket service = new ServerSocket(serverPort, 20, serverAddress)){
+            try (ServerSocket service = new ServerSocket(serverPort, 50, serverAddress)) {
                 while (true) {
-                    String s = "";
-                    //接受一个连接，该方法会阻塞程序，直到一个链接到来
-                    try{
+                    try {
                         Socket connect = service.accept();
+                        connect.setKeepAlive(true);
+                        connect.setTcpNoDelay(true);
                         Client client = new Client(connect);
                         clients.add(client);
-                        new Thread(client).start();
-                        System.err.println("链接成功！！");
-
-                      /*
-                       connect.setSoTimeout(4000);
-                      //获得输入流
-                        InputStream in = connect.getInputStream();
-                        BufferedInputStream bufferedInputStream = new BufferedInputStream(in);
-
-                        //解析输入流，遇到终止符结束，该输入流来自客户端
-                        for (int c = bufferedInputStream.read(); c != END_CHAR; c = bufferedInputStream.read()) {
-                            if(c ==-1){
-                                break;
-                            }
-                            s = s + (char)c;
-                        }
-                        System.err.println("获取到信息："+s);
-                        String response = facStatus(s);
-                        System.err.println("返回给设备的加密信息："+response);
-                        //获取输入流，并通过向输出流写数据的方式发送响应
-                        OutputStream out = connect.getOutputStream();
-                        BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(out);
-                        bufferedOutputStream.write(response.getBytes());
-                        //bufferedOutputStream.flush();
-                        bufferedOutputStream.close();
-                        out.close();
-                        bufferedInputStream.close();
-                        in.close();*/
-//                        connect.close();
-                    }catch (Exception e){
-                        System.err.println("连接超时 天啊~~~~~~~~");
-                    }finally {
-                        System.err.println("连接关闭");
+                        clientPool.execute(client);
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
-
                 }
-            }catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
+                started = false;
             }
         } catch (UnknownHostException e) {
             e.printStackTrace();
+            started = false;
         }
     }
 
@@ -97,7 +110,6 @@ public class Server1 {
       private BufferedInputStream bufferedInputStream = null;
       private BufferedOutputStream bufferedOutputStream = null;
       private volatile boolean isRuning = false;
-      private String str = "";
       private Socket s = null;
       public Client(Socket socket) throws IOException {
           s = socket;
@@ -108,45 +120,56 @@ public class Server1 {
 
         @Override
         public void run() {
-              while (isRuning){
-                  try {
-
-                      for (int c = bufferedInputStream.read(); c != END_CHAR; c = bufferedInputStream.read()) {
-                          if(c ==-1){
-                              break;
-                          }
-                          str = str + (char)c;
-                      }
-
-                      System.err.println("获取到信息："+str);
-                      String s = get(str);
-                      String response = facStatus(s,this.s);
-                      System.err.println("返回给设备的加密信息："+response);
-                      bufferedOutputStream.write(response.getBytes());
-                      bufferedOutputStream.flush();
-                  } catch (IOException e) {
-
-                      //下面的代码是释放资源
-                      try {
-                          isRuning = false;
-                          if (bufferedInputStream!=null) {
-                              bufferedInputStream.close();
-                          }
-                          if (bufferedOutputStream!=null) {
-                              bufferedOutputStream.close();
-                          }
-                          if (s!=null){
-                              s.close();
-                          }
-                      } catch (IOException ex) {
-                          ex.printStackTrace();
-                      }
-                      e.printStackTrace();
+            try {
+                while (isRuning && s != null && !s.isClosed()) {
+                    StringBuilder buf = new StringBuilder();
+                    int c;
+                    while ((c = bufferedInputStream.read()) != END_CHAR) {
+                        if (c == -1) {
+                            isRuning = false;
+                            return;
+                        }
+                        if (buf.length() >= MAX_MSG_LEN) {
+                            isRuning = false;
+                            return;
+                        }
+                        buf.append((char) c);
                     }
-                  }
-
-              }
+                    String body = get(buf.toString());
+                    String response = facStatus(body, this.s);
+                    bufferedOutputStream.write(response.getBytes());
+                    bufferedOutputStream.flush();
+                }
+            } catch (IOException e) {
+                isRuning = false;
+            } finally {
+                closeQuietly();
+                clients.remove(this);
+            }
         }
+
+        void closeQuietly() {
+            isRuning = false;
+            try {
+                if (bufferedInputStream != null) {
+                    bufferedInputStream.close();
+                }
+            } catch (IOException ignored) {
+            }
+            try {
+                if (bufferedOutputStream != null) {
+                    bufferedOutputStream.close();
+                }
+            } catch (IOException ignored) {
+            }
+            try {
+                if (s != null && !s.isClosed()) {
+                    s.close();
+                }
+            } catch (IOException ignored) {
+            }
+        }
+    }
 
     public  String get(String str){
         String[] split = str.split("\\{");
@@ -161,27 +184,13 @@ public class Server1 {
         try {
             //获得解密的密码
             String decrypt = show1(this.MVGN_BUTY, key.substring(4));
-            System.err.println("解密的密码是： = "+decrypt);
             String decrypt1 = Decrypt(value, decrypt);
-            System.err.println("明文是："+decrypt1);
             String id = getString(decrypt1, "ID=");
-            System.err.println("id="+id);
-
             String qst = getString(decrypt1, "QST=");
-            System.err.println("qst="+qst);
-
             String qsn = getString(decrypt1, "QSN=");
-            System.err.println("qsn="+qsn);
-
             String qcd = getString(decrypt1, "QCD=");
-            System.err.println("qcd="+qcd);
-
             String qtm = getString1(decrypt1, "QTM=");
-            System.err.println("qtm="+qtm);
-
-
             String EXTPHASE = getString1(decrypt1, "EXTPHASE=");
-            System.err.println("EXTPHASE="+EXTPHASE);
 
             //获取iip getHostAddress
             redisUtil.set("ip"+id,s.getInetAddress().getHostName());
@@ -196,9 +205,7 @@ public class Server1 {
                     //redisUtil.removeRange("lineUp"+id,s1);
                     redisUtil.deleteList("lineUp" + id,1, s1);
                     s1 = s1.replace("nnnnnnnnxhq", qsn);
-                    //1。把要返回的 数据进行加密
                     String encrypt = Encrypt(s1, "mvgnButy" + qsn.substring(qsn.length() - 8));
-                    System.err.println("加密数据："+encrypt);
                     JSONObject jsonObject = new JSONObject();
                     jsonObject.put("code",1000);
                     jsonObject.put("msg",encrypt);
@@ -210,9 +217,7 @@ public class Server1 {
                 }else {
                     value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
                 }
-                //1。把要返回的 数据进行加密
                 String encrypt = Encrypt(value1, "mvgnButy" + qsn.substring(qsn.length() - 8));
-                System.err.println("加密数据："+encrypt);
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("code",1000);
                 jsonObject.put("msg",encrypt);
@@ -225,7 +230,6 @@ public class Server1 {
                 Integer integer1 = Integer.valueOf(vtb);
                 Integer qtm1 = Integer.valueOf(qtm);
                 Integer qcd1 = Integer.valueOf(qcd);
-                System.err.println("我获取了时间="+"当前设备使用时间="+qtm1+"我自己存储的时间="+integer);
                 if(integer>0 && qtm1 >= integer && integer1.equals(qcd1) ){
                     redisUtil.remove(id);
                     String value1 = null;
@@ -233,20 +237,16 @@ public class Server1 {
                         value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0,EXTPHASE="+EXTPHASE+"}";
                     }else {
                         value1 = "{ID="+id+",QSN="+qsn+",VTA=0,VTB=4000000,VTC=0}";
-                    }                    //1。把要返回的 数据进行加密
+                    }
                     String encrypt = Encrypt(value1, "mvgnButy" + qsn.substring(qsn.length() - 8));
-                    System.err.println("加密数据："+encrypt);
                     JSONObject jsonObject = new JSONObject();
                     jsonObject.put("code",1000);
                     jsonObject.put("msg",encrypt);
                     return jsonObject.toString();
                 }
 
-                System.err.println("返回的数据:"+string);
                 string = string.replace("nnnnnnnnxhq", qsn);
-                //1。把要返回的 数据进行加密
                 String encrypt = Encrypt(string, "mvgnButy" + qsn.substring(qsn.length() - 8));
-                System.err.println("加密数据："+encrypt);
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("code",1000);
                 jsonObject.put("msg",encrypt);
@@ -295,7 +295,6 @@ public class Server1 {
             System.out.print("Key长度不是16位");
             return null;
         }
-        Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
         byte[] raw = sKey.getBytes("ASCII");
         SecretKeySpec skeySpec = new SecretKeySpec(raw, "AES");
 
@@ -393,16 +392,9 @@ public class Server1 {
         }
         byte[] ret = new byte[src.length() / 2];
         byte[] tmp = src.getBytes();
-        System.out.printf("real key:{");
         for (int i = 0; i < (tmp.length / 2); i++) {
             ret[i] = uniteBytes(tmp[i * 2], tmp[i * 2 + 1]);
-            System.out.printf("0x%x", (byte)ret[i]);
-            if(i < (tmp.length / 2-1)) {
-                System.out.printf(",");
-            }
         }
-        System.out.printf("}\n");
-
         return ret;
     }
 

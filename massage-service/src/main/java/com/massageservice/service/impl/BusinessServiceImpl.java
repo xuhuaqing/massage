@@ -17,11 +17,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author:WuShuang
@@ -41,10 +37,6 @@ public class BusinessServiceImpl implements BusinessService {
        List<BusinessEntity> businessDTO = businessMapper.businessList(businessName,provincialId);
         return ResponseUtil.successToClient(businessDTO);
     }
-
-   private static ScheduledThreadPoolExecutor executor = (ScheduledThreadPoolExecutor) Executors.newScheduledThreadPool(10);
-
-    private static HashMap<String,String> hashMap = new HashMap<>();
 
     @Override
     public String moneyUnsettled(String businessId) {
