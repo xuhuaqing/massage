@@ -30,7 +30,13 @@ public class Server1 {
     //存放连接过来的客户端以便后续的操作
     public static  List<Client> clients = new ArrayList<Client>();
 
+    private static volatile boolean started = false;
+
     public void startService(String serverIP, int serverPort){
+        if (started) {
+            return;
+        }
+        started = true;
         try {
             //封装服务端地址
             InetAddress serverAddress = InetAddress.getByName(serverIP);

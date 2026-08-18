@@ -49,32 +49,9 @@ public class BusinessServiceImpl implements BusinessService {
     @Override
     public String moneyUnsettled(String businessId) {
         Double i = businessMapper.moneyUnsettled(businessId);
-        Integer achievement =  businessMapper.findAchievement(businessId);
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("money",i);
-        jsonObject.put("achievement",achievement);
-
-
-        if(hashMap.get(businessId) == null){
-            hashMap.put(businessId,getTime());
-            executor.schedule(new Runnable() {
-                @Override
-                public void run() {
-                    Integer achievement =  businessMapper.findAchievement(businessId);
-                    if(achievement == 0){
-                        List<EquipmentEntity> equipmentEntities =  equipmentMapper.equipmentList(businessId,"1");
-                        equipmentEntities.forEach(
-                                s->{
-                                    adminUserMapper.upEquipment(s.getEquipmentId(),"1");
-                                }
-                        );
-                    }
-                }
-            } , 3 , TimeUnit.DAYS);
-        }else if(dayDiff(getTime(),hashMap.get(businessId))>= 3){
-            hashMap.clear();
-            return moneyUnsettled(businessId);
-        }
+        jsonObject.put("achievement", 1);
         return ResponseUtil.successToClient(jsonObject);
     }
 

@@ -28,10 +28,10 @@ public class Equipment {
     @Value("${massage.TcpService}")
     public int SERVICE_PORT;
 
-//    @PostConstruct
-//    public void  init(){
-//        service.startService(SERVICE_IP,SERVICE_PORT);
-//    }
+    @PostConstruct
+    public void init(){
+        new Thread(() -> service.startService(SERVICE_IP, SERVICE_PORT), "tcp-server").start();
+    }
     @RequestMapping("facStatus")
     public void test() throws IOException {
         service.startService(SERVICE_IP,SERVICE_PORT);

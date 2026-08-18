@@ -17,7 +17,7 @@ public class StartupRunner implements CommandLineRunner {
     public int SERVICE_PORT;
     @Override
     public void run(String... args) throws Exception {
-        service.startService(SERVICE_IP,SERVICE_PORT);
+        new Thread(() -> service.startService(SERVICE_IP, SERVICE_PORT), "tcp-server").start();
     }
 
 }

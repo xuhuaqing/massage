@@ -17,7 +17,7 @@ spring:
     port: 6379
     database: 8
 zfb-program:
-  url: http://xsdkj.1mmkj.com/img/
+  url: http://massage.1mmkj.com/img/
   image-upload-url: /webapp/integral/massage/img
   image-upload-path:
     prefix: /upload/clothingstore
@@ -38,7 +38,7 @@ zfb-program:
       sort-page-init: shouwang_sort_page_init
       community-post-page-init: shouwang_community_post_page_init
 server:
-  port: 8082
+  port: 8080
 massage:
   TcpService: 3456
   SERVICE_IP: 172.26.122.32

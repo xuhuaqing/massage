@@ -60,23 +60,18 @@ public class DynamicScheduleTask1 implements SchedulingConfigurer {
     @Transactional(rollbackFor = Exception.class)
     public void configureTasks(ScheduledTaskRegistrar taskRegistrar) {
 
-        taskRegistrar.addTriggerTask(
-                //1.添加任务内容(Runnable)
-                () ->{
-                    demoDao.updateBusiness();
-                },
-                //2.设置执行周期(Trigger)
-                triggerContext -> {
-                    //2.1 从数据库获取执行周期
-                    String cron = cronMapper.getCron2();
-                    //2.2 合法性校验.
-                    if (StringUtils.isEmpty(cron)) {
-                        // Omitted Code ..
-                    }
-                    //2.3 返回执行周期(Date)
-                    return new CronTrigger(cron).nextExecutionTime(triggerContext);
-                }
-        );
+        // 已关闭：每月将商家业绩结算状态置空
+        // taskRegistrar.addTriggerTask(
+        //         () ->{
+        //             demoDao.updateBusiness();
+        //         },
+        //         triggerContext -> {
+        //             String cron = cronMapper.getCron2();
+        //             if (StringUtils.isEmpty(cron)) {
+        //             }
+        //             return new CronTrigger(cron).nextExecutionTime(triggerContext);
+        //         }
+        // );
     }
 
 
